@@ -8,6 +8,8 @@ of Conjecture 8.4 (Section 8, `Ct3r2`) of Freixas, Freixas, and Kurz (arXiv:1603
 
 namespace ARXC30163C84
 
+set_option linter.defProp false
+
 /-! ## Section 1: Complete Simple Games (`t = 3, r = 2`), Weightedness, and Trade Robustness -/
 
 /-- Three-coordinate coalitional vector `(c1, c2, c3)` for `t = 3` voter classes. -/
@@ -132,13 +134,13 @@ def VectorTradeRobust (n m1 m2 : Vec3) (k : Nat) : Prop :=
     (∀ y ∈ ys, InBox n y ∧ Loses m1 m2 y) →
     sumVec3 xs ≠ sumVec3 ys
 
-private theorem sum_map_add {α : Type} (l : List α) (f g : α → Nat) :
+private def sum_map_add {α : Type} (l : List α) (f g : α → Nat) :
     (l.map (fun x => f x + g x)).sum = (l.map f).sum + (l.map g).sum := by
   induction l with
   | nil => simp
   | cons x xs ih => simp [ih]; omega
 
-private theorem sum_map_countP_swap {α β : Type} (l : List α) (r : List β) (p : α → β → Bool) :
+private def sum_map_countP_swap {α β : Type} (l : List α) (r : List β) (p : α → β → Bool) :
     (l.map (fun a => r.countP (p a))).sum = (r.map (fun b => l.countP (fun a => p a b))).sum := by
   induction l with
   | nil =>
@@ -165,7 +167,7 @@ private theorem sum_map_countP_swap {α β : Type} (l : List α) (r : List β) (
     rw [hsingle]
     omega
 
-private theorem mod_add_inj (N start t1 t2 : Nat) (h1 : t1 < t2) (h2 : t2 < N) :
+private def mod_add_inj (N start t1 t2 : Nat) (h1 : t1 < t2) (h2 : t2 < N) :
     (start + t1) % N ≠ (start + t2) % N := by
   intro heq
   have hd : t2 - t1 < N := by omega
@@ -183,7 +185,7 @@ private theorem mod_add_inj (N start t1 t2 : Nat) (h1 : t1 < t2) (h2 : t2 < N) :
     rw [Nat.mod_eq_sub_mod hge', Nat.mod_eq_of_lt hsub] at hmod
     omega
 
-private theorem countP_range_mod_eq (N start len v : Nat) (hlen : len ≤ N) :
+private def countP_range_mod_eq (N start len v : Nat) (hlen : len ≤ N) :
     (List.range len).countP (fun t => decide ((start + t) % N == v)) =
       if (∃ t, t < len ∧ (start + t) % N = v) then 1 else 0 := by
   induction len with
@@ -208,7 +210,7 @@ private theorem countP_range_mod_eq (N start len v : Nat) (hlen : len ≤ N) :
           exact ⟨t, Nat.lt_succ_of_lt ht, htv⟩
       simp [hk_hit, hiff]
 
-private theorem countP_finRange_eq_one (N u : Nat) (hu : u < N) :
+private def countP_finRange_eq_one (N u : Nat) (hu : u < N) :
     (List.finRange N).countP (fun i : Fin N => decide (u == i.val)) = 1 := by
   let l := List.finRange N
   have hl : l.Nodup := List.nodup_finRange N
@@ -238,7 +240,7 @@ private theorem countP_finRange_eq_one (N u : Nat) (hu : u < N) :
 private def cyclicPred (N start len : Nat) : Fin N → Bool :=
   fun i => decide (∃ t, t < len ∧ (start + t) % N = i.val)
 
-private theorem countFinBool_cyclicPred (N start len : Nat) (hN : 0 < N) (hlen : len ≤ N) :
+private def countFinBool_cyclicPred (N start len : Nat) (hN : 0 < N) (hlen : len ≤ N) :
     countFinBool N (cyclicPred N start len) = len := by
   unfold countFinBool cyclicPred
   have hpt : ∀ i : Fin N,
@@ -279,13 +281,13 @@ private def buildClassFuncs (N start : Nat) : List Nat → List (Fin N → Bool)
   | [] => []
   | l :: ls => cyclicPred N start l :: buildClassFuncs N (start + l) ls
 
-private theorem buildClassFuncs_length (N start : Nat) (lens : List Nat) :
+private def buildClassFuncs_length (N start : Nat) (lens : List Nat) :
     (buildClassFuncs N start lens).length = lens.length := by
   induction lens generalizing start with
   | nil => rfl
   | cons l ls ih => simp [buildClassFuncs, ih]
 
-private theorem buildClassFuncs_vec_match (N start : Nat) (hN : 0 < N) (lens : List Nat)
+private def buildClassFuncs_vec_match (N start : Nat) (hN : 0 < N) (lens : List Nat)
     (hlens : ∀ l ∈ lens, l ≤ N) :
     ∀ j : Nat, (hj : j < lens.length) →
       countFinBool N ((buildClassFuncs N start lens)[j]'(by rw [buildClassFuncs_length]; exact hj)) = lens[j] := by
@@ -301,7 +303,7 @@ private theorem buildClassFuncs_vec_match (N start : Nat) (hN : 0 < N) (lens : L
       simp only [buildClassFuncs, List.getElem_cons_succ]
       exact ih (start + l) (fun x hx => hlens x (by simp [hx])) j (by simp at hj; omega)
 
-private theorem buildClassFuncs_player_count (N start : Nat) (lens : List Nat)
+private def buildClassFuncs_player_count (N start : Nat) (lens : List Nat)
     (hlens : ∀ l ∈ lens, l ≤ N) (i : Fin N) :
     countPlayer (buildClassFuncs N start lens) i =
       (List.range lens.sum).countP (fun u => decide ((start + u) % N == i.val)) := by
@@ -491,15 +493,15 @@ theorem playerTradeRobust_iff_vectorTradeRobust (n m1 m2 : Vec3) (hn : n.c1 > 0 
 
 /-! ## Section 2: Universal `t = 3` Partial-Sum-to-`2`-Trade Lifting Theorem -/
 
-private theorem min_le_left_int (a b : Int) : min a b ≤ a := by omega
-private theorem min_le_right_int (a b : Int) : min a b ≤ b := by omega
-private theorem le_min_int {a b c : Int} (hab : a ≤ b) (hac : a ≤ c) : a ≤ min b c := by omega
-private theorem max_le_int {a b c : Int} (hac : a ≤ c) (hbc : b ≤ c) : max a b ≤ c := by omega
-private theorem left_le_max_int (a b : Int) : a ≤ max a b := by omega
-private theorem right_le_max_int (a b : Int) : b ≤ max a b := by omega
-private theorem min_add_left_int (a b c : Int) : a + min b c = min (a + b) (a + c) := by omega
+private def min_le_left_int (a b : Int) : min a b ≤ a := by omega
+private def min_le_right_int (a b : Int) : min a b ≤ b := by omega
+private def le_min_int {a b c : Int} (hab : a ≤ b) (hac : a ≤ c) : a ≤ min b c := by omega
+private def max_le_int {a b c : Int} (hac : a ≤ c) (hbc : b ≤ c) : max a b ≤ c := by omega
+private def left_le_max_int (a b : Int) : a ≤ max a b := by omega
+private def right_le_max_int (a b : Int) : b ≤ max a b := by omega
+private def min_add_left_int (a b c : Int) : a + min b c = min (a + b) (a + c) := by omega
 
-private theorem not_shiftLe {a b : Vec3} (h : ¬ ShiftLe a b) :
+private def not_shiftLe {a b : Vec3} (h : ¬ ShiftLe a b) :
     b.c1 < a.c1 ∨ b.c1 + b.c2 < a.c1 + a.c2 ∨ b.c1 + b.c2 + b.c3 < a.c1 + a.c2 + a.c3 := by
   by_cases h1 : a.c1 ≤ b.c1
   · by_cases h2 : a.c1 + a.c2 ≤ b.c1 + b.c2
@@ -509,32 +511,32 @@ private theorem not_shiftLe {a b : Vec3} (h : ¬ ShiftLe a b) :
     · exact Or.inr (Or.inl (by omega))
   · exact Or.inl (by omega)
 
-private theorem l1_bounds (n1 S1 A1 : Int) :
+private def l1_bounds (n1 S1 A1 : Int) :
     0 ≤ max 0 (max (S1 - n1) A1) ∧
     S1 - n1 ≤ max 0 (max (S1 - n1) A1) ∧
     A1 ≤ max 0 (max (S1 - n1) A1) := by omega
 
-private theorem u1_bounds (n1 S1 B1 : Int) :
+private def u1_bounds (n1 S1 B1 : Int) :
     min n1 (min S1 (S1 - B1)) ≤ n1 ∧
     min n1 (min S1 (S1 - B1)) ≤ S1 ∧
     min n1 (min S1 (S1 - B1)) ≤ S1 - B1 := by omega
 
-private theorem l2_bounds (n2 S2 : Int) :
+private def l2_bounds (n2 S2 : Int) :
     0 ≤ max 0 (S2 - n2) ∧ S2 - n2 ≤ max 0 (S2 - n2) := by omega
 
-private theorem u2_bounds (n2 S2 : Int) :
+private def u2_bounds (n2 S2 : Int) :
     min n2 S2 ≤ n2 ∧ min n2 S2 ≤ S2 := by omega
 
-private theorem l12_bounds (A2 A3 U3 : Int) :
+private def l12_bounds (A2 A3 U3 : Int) :
     A2 ≤ max A2 (A3 - U3) ∧ A3 - U3 ≤ max A2 (A3 - U3) := by omega
 
-private theorem u12_bounds (S1 S2 S3 B2 B3 L3 : Int) :
+private def u12_bounds (S1 S2 S3 B2 B3 L3 : Int) :
     min (S1 + S2 - B2) (S1 + S2 + S3 - B3 - L3) ≤ S1 + S2 - B2 ∧
     min (S1 + S2 - B2) (S1 + S2 + S3 - B3 - L3) ≤ S1 + S2 + S3 - B3 - L3 := by omega
 
-private theorem max2_bounds (a b : Int) : a ≤ max a b ∧ b ≤ max a b := by omega
+private def max2_bounds (a b : Int) : a ≤ max a b ∧ b ≤ max a b := by omega
 
-private theorem max2_le_bounds {a b c : Int} (ha : a ≤ c) (hb : b ≤ c) : max a b ≤ c := by omega
+private def max2_le_bounds {a b c : Int} (ha : a ≤ c) (hb : b ≤ c) : max a b ≤ c := by omega
 
 /-- Exact Fourier–Motzkin feasibility condition for splitting a target sum `S = (S1, S2, S3)`
 into `w1 + w2 = S` inside `Λ(n)` with `P(w1) ≥ A` and `P(w2) ≥ B`. -/
@@ -600,7 +602,7 @@ private def BadAbove (n1 n2 _n3 S1 S2 S3 A1 A2 A3 B1 B2 B3 : Int) : Prop :=
   (A2 > S2 + n1 ∨ A3 > S3 + n1 + n2 ∨ A3 > S2 + S3 + n1 ∨ B1 + A3 > S1 + S3 + n2) ∨
   (B2 > S2 + n1 ∨ B3 > S3 + n1 + n2 ∨ B3 > S2 + S3 + n1 ∨ A1 + B3 > S1 + S3 + n2)
 
-private theorem canSplitAbove_of_not_bad (n : Vec3) (S1 S2 S3 A1 A2 A3 B1 B2 B3 : Int)
+private def canSplitAbove_of_not_bad (n : Vec3) (S1 S2 S3 A1 A2 A3 B1 B2 B3 : Int)
     (hboxS : 0 ≤ S1 ∧ S1 ≤ 2 * (n.c1 : Int) ∧ 0 ≤ S2 ∧ S2 ≤ 2 * (n.c2 : Int) ∧ 0 ≤ S3 ∧ S3 ≤ 2 * (n.c3 : Int))
     (hA : 0 ≤ A1 ∧ A1 ≤ A2 ∧ A2 ≤ A3 ∧ A1 ≤ n.c1 ∧ A2 - A1 ≤ n.c2 ∧ A3 - A2 ≤ n.c3)
     (hB : 0 ≤ B1 ∧ B1 ≤ B2 ∧ B2 ≤ B3 ∧ B1 ≤ n.c1 ∧ B2 - B1 ≤ n.c2 ∧ B3 - B2 ≤ n.c3)
@@ -658,7 +660,7 @@ private theorem canSplitAbove_of_not_bad (n : Vec3) (S1 S2 S3 A1 A2 A3 B1 B2 B3 
           omega
         omega
 
-private theorem not_both_badHalf (n1 n2 n3 a11 a12 a13 a21 a22 a23 y11 y12 y13 y21 y22 y23 : Int)
+private def not_both_badHalf (n1 n2 n3 a11 a12 a13 a21 a22 a23 y11 y12 y13 y21 y22 y23 : Int)
     (ha1 : 0 ≤ a11 ∧ a11 ≤ n1 ∧ 0 ≤ a12 ∧ a12 ≤ n2 ∧ 0 ≤ a13 ∧ a13 ≤ n3)
     (ha2 : 0 ≤ a21 ∧ a21 ≤ n1 ∧ 0 ≤ a22 ∧ a22 ≤ n2 ∧ 0 ≤ a23 ∧ a23 ≤ n3)
     (hy1 : 0 ≤ y11 ∧ y11 ≤ n1 ∧ 0 ≤ y12 ∧ y12 ≤ n2 ∧ 0 ≤ y13 ∧ y13 ≤ n3)
@@ -831,14 +833,14 @@ theorem psum2_implies_not_2TR (n m1 m2 a1 a2 y1 y2 : Vec3)
 
 /-! ## Section 3: Exact Closed-Form Maximal Losing Vectors and Basis `candYmax` -/
 
-private theorem min_ge_zero {a b : Int} (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ min a b :=
+private def min_ge_zero {a b : Int} (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ min a b :=
   le_min_int ha hb
 
-private theorem min_absorb_of_le {a b : Int} (h : b ≤ a) : min a b = b := by omega
+private def min_absorb_of_le {a b : Int} (h : b ≤ a) : min a b = b := by omega
 
-private theorem min_add_distr (a b c : Int) : min a b + c = min (a + c) (b + c) := by omega
+private def min_add_distr (a b c : Int) : min a b + c = min (a + c) (b + c) := by omega
 
-private theorem min_3_2 (a b c _d : Int) : min a (min b c) = min (min a b) c := by omega
+private def min_3_2 (a b c _d : Int) : min a (min b c) = min (min a b) c := by omega
 
 /-- Unique `⪯`-maximum element of `{x ∈ Λ(n) : P(x) ≤ (u1, u2, u3)}`, if any exists. -/
 def maxVecUnder (n : Vec3) (u1 u2 u3 : Int) : Option Vec3 :=
@@ -1054,7 +1056,7 @@ theorem candYmax_dominates_all_losing (n m1 m2 x : Vec3)
     rw [List.mem_flatMap]
     refine ⟨i, himem, List.mem_filterMap.mpr ⟨j, hjmem, hopt⟩⟩
 
-private theorem pos_diff_to_lt {a b c d e f : Int} {u1 u2 u3 : Nat}
+private def pos_diff_to_lt {a b c d e f : Int} {u1 u2 u3 : Nat}
     (h : (a - d) * u1 + (b - e) * u2 + (c - f) * u3 > 0) :
     (u1 : Int) * d + (u2 : Int) * e + (u3 : Int) * f <
     (u1 : Int) * a + (u2 : Int) * b + (u3 : Int) * c := by
@@ -1118,7 +1120,7 @@ theorem weighted_of_u_on_candYmax (n m1 m2 : Vec3) (u1 u2 u3 : Nat)
 
 /-! ## Section 4: Exact 2D Linear Feasibility and Cross-Product Obstructions -/
 
-private theorem mul_cross_trans {a b c d e f : Int} (hb : 0 < b) (hd : 0 < d) (hf : 0 < f)
+private def mul_cross_trans {a b c d e f : Int} (hb : 0 < b) (hd : 0 < d) (hf : 0 < f)
     (h1 : a * d ≤ c * b) (h2 : c * f ≤ e * d) : a * f ≤ e * b := by
   have p1 : (a * d) * f ≤ (c * b) * f := Int.mul_le_mul_of_nonneg_right h1 (Int.le_of_lt hf)
   have p2 : (c * f) * b ≤ (e * d) * b := Int.mul_le_mul_of_nonneg_right h2 (Int.le_of_lt hb)
@@ -1128,7 +1130,7 @@ private theorem mul_cross_trans {a b c d e f : Int} (hb : 0 < b) (hd : 0 < d) (h
     rw [Int.mul_right_comm e b d]; exact p2
   exact Int.le_of_mul_le_mul_right (Int.le_trans p1' p2') hd
 
-private theorem int_lo_step {lp lq ap aq bp bq : Int}
+private def int_lo_step {lp lq ap aq bp bq : Int}
     (hap : 0 < ap) (hlp : 0 < lp) (hbp : 0 < bp)
     (hro : bp * (-lq) + bq * lp ≥ 0)
     (hupd : ap * (-lq) + aq * lp < 0) :
@@ -1146,7 +1148,7 @@ private theorem int_lo_step {lp lq ap aq bp bq : Int}
   have e2 : bq * ap = -((-bq) * ap) := by rw [Int.neg_mul, Int.neg_neg]
   rw [e1, e2]; omega
 
-private theorem int_hi_step {hp hq ap aq bp bq : Int}
+private def int_hi_step {hp hq ap aq bp bq : Int}
     (hap : ap < 0) (hhp : hp < 0) (hbp : bp < 0)
     (hro : bp * hq + bq * (-hp) ≥ 0)
     (hupd : ap * hq + aq * (-hp) < 0) :
@@ -1161,7 +1163,7 @@ private theorem int_hi_step {hp hq ap aq bp bq : Int}
   have e1 : bp * aq = -(aq * (-bp)) := by rw [Int.mul_neg, Int.mul_comm, Int.neg_neg]
   rw [e1]; omega
 
-private theorem int_mid_lo {a b lq lp hp u1 u2 : Int}
+private def int_mid_lo {a b lq lp hp u1 u2 : Int}
     (hap : 0 < a) (hlo : a * (-lq) + b * lp ≥ 0) (hhp : hp < 0)
     (hu1 : u1 > 2 * ((-lq) * (-hp))) (hu2 : u2 = 2 * lp * (-hp)) :
     a * u1 + b * u2 > 0 := by
@@ -1179,7 +1181,7 @@ private theorem int_mid_lo {a b lq lp hp u1 u2 : Int}
     rw [t1, t2]
   omega
 
-private theorem int_mid_hi {a b hq lp hp u1 u2 : Int}
+private def int_mid_hi {a b hq lp hp u1 u2 : Int}
     (han : a < 0) (hhi : a * hq + b * (-hp) ≥ 0) (hlp : 0 < lp)
     (hu1 : u1 < 2 * (hq * lp)) (hu2 : u2 = 2 * lp * (-hp)) :
     a * u1 + b * u2 > 0 := by
@@ -1640,7 +1642,7 @@ theorem family2_valid (n m1 m2 : Vec3) (h : InFamily2 n m1 m2) : ValidT3R2 n m1 
   · rintro ⟨_, _, h3⟩; omega
   · rintro ⟨h1, _⟩; omega
 
-private theorem family1_losing_bound (l k1 k2 k3 : Nat) (y : Vec3)
+private def family1_losing_bound (l k1 k2 k3 : Nat) (y : Vec3)
     (hin : InBox ⟨3 + k1 + 2 * l, 3 + k2, 5 + k3 + 2 * l⟩ y)
     (hlos : Loses ⟨k1 + l + 2, k2 + 2, k3 + l + 3⟩ ⟨k1 + 1, k2 + 2, 5 + k3 + 2 * l⟩ y) :
     p1N y ≤ k1 ∨
@@ -1680,7 +1682,7 @@ theorem family1_2TR (n m1 m2 : Vec3) (h : InFamily1 n m1 m2) : PlayerTradeRobust
     simp only [p1N, p2N, p3N] at hle hy1_b hy2_b <;>
     rcases hy1_b with c1 | c1 | c1 | c1 | c1 <;> rcases hy2_b with c2 | c2 | c2 | c2 | c2 <;> omega
 
-private theorem family2_losing_bound (l k1 k2 : Nat) (y : Vec3)
+private def family2_losing_bound (l k1 k2 : Nat) (y : Vec3)
     (hin : InBox ⟨3 + k1 + 2 * l, 3 + k2, 5 + 2 * l⟩ y)
     (hlos : Loses ⟨l + 1, 1, l + 2⟩ ⟨0, 1, 2 * (l + 2)⟩ y) :
     (p1N y ≤ l ∧ p2N y = 0) ∨
@@ -1783,7 +1785,7 @@ theorem family2_not_3TR (n m1 m2 : Vec3) (h : InFamily2 n m1 m2) : ¬ PlayerTrad
 
 /-! ## Section 6: Exact 4-Sign-Case 2D-Slice Classification & Conjecture 8.4 -/
 
-private theorem sum_ge_len_mul (q : Nat) :
+private def sum_ge_len_mul (q : Nat) :
     ∀ xs : List Nat, (∀ a ∈ xs, q ≤ a) → xs.length * q ≤ xs.sum
   | [], _ => by simp
   | x :: xs, h => by
@@ -1792,7 +1794,7 @@ private theorem sum_ge_len_mul (q : Nat) :
     simp only [List.length_cons, List.sum_cons, Nat.succ_mul]
     omega
 
-private theorem sum_add_len_le_len_mul (q : Nat) :
+private def sum_add_len_le_len_mul (q : Nat) :
     ∀ ys : List Nat, (∀ b ∈ ys, b + 1 ≤ q) → ys.sum + ys.length ≤ ys.length * q
   | [], _ => by simp
   | y :: ys, h => by
@@ -1801,7 +1803,7 @@ private theorem sum_add_len_le_len_mul (q : Nat) :
     simp only [List.length_cons, List.sum_cons, Nat.succ_mul]
     omega
 
-private theorem wt_sumVec3 (w1 w2 w3 : Nat) :
+private def wt_sumVec3 (w1 w2 w3 : Nat) :
     ∀ xs : List Vec3,
       w1 * (sumVec3 xs).c1 + w2 * (sumVec3 xs).c2 + w3 * (sumVec3 xs).c3 =
       (xs.map (fun x => w1 * x.c1 + w2 * x.c2 + w3 * x.c3)).sum
@@ -1865,7 +1867,7 @@ theorem candYij_dom_of_le (n m1 m2 : Vec3) (i j i' j' : Nat)
     refine ⟨z, rfl, ?_⟩
     exact (maxVecUnder_spec n _ _ _ z hopt).2.2.2.2 y hsp.1 hp1 hp2 hp3
 
-private theorem dot_anti_shiftLe {a b c d e f g h k : Int} {u1 u2 u3 : Nat}
+private def dot_anti_shiftLe {a b c d e f g h k : Int} {u1 u2 u3 : Nat}
     (hle1 : g ≤ d) (hle2 : h ≤ e) (hle3 : k ≤ f)
     (hpos : (a - d) * u1 + (b - e) * u2 + (c - f) * u3 > 0) :
     (a - g) * u1 + (b - h) * u2 + (c - k) * u3 > 0 := by
@@ -1902,7 +1904,7 @@ theorem weighted_of_u_on_basis (n m1 m2 : Vec3) (S : List (Nat × Nat))
   have h3' : p3 y ≤ p3 z := Int.ofNat_le.mpr h3
   exact dot_anti_shiftLe h1' h2' h3' hp_pos
 
-private theorem basis_case1_dom (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def basis_case1_dom (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hdp2 : p2 m2 > p2 m1) (hdp3 : p3 m2 > p3 m1) :
     ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 1), (0, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -1923,7 +1925,7 @@ private theorem basis_case1_dom (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
   · refine ⟨(2, 2), by simp, ?_, ?_, ?_⟩ <;> simp [candBound, upperBound3] <;> omega
   · exact ⟨(2, 2), by simp, by dsimp; omega, by dsimp; omega, by dsimp; omega⟩
 
-private theorem basis_case2a_dom (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def basis_case2a_dom (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hdp2 : p2 m2 ≤ p2 m1) :
     ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -1944,7 +1946,7 @@ private theorem basis_case2a_dom (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
   · refine ⟨(1, 1), by simp, ?_, ?_, ?_⟩ <;> simp [candBound, upperBound3] <;> omega
   · exact ⟨(2, 2), by simp, by dsimp; omega, by dsimp; omega, by dsimp; omega⟩
 
-private theorem basis_case2b_dom (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def basis_case2b_dom (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hdp2 : p2 m2 > p2 m1) (hdp3 : p3 m2 = p3 m1) :
     ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 1)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -1965,7 +1967,7 @@ private theorem basis_case2b_dom (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
   · refine ⟨(2, 2), by simp, ?_, ?_, ?_⟩ <;> simp [candBound, upperBound3] <;> omega
   · exact ⟨(2, 2), by simp, by dsimp; omega, by dsimp; omega, by dsimp; omega⟩
 
-private theorem basis_case2c_dom (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def basis_case2c_dom (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hdp2 : p2 m2 > p2 m1) (hdp3 : p3 m2 < p3 m1) :
     ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 1), (2, 1)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -1986,14 +1988,14 @@ private theorem basis_case2c_dom (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
   · exact ⟨(2, 1), by simp, by dsimp; omega, by dsimp; omega, by dsimp; omega⟩
   · exact ⟨(2, 2), by simp, by dsimp; omega, by dsimp; omega, by dsimp; omega⟩
 
-private theorem candYij_mem_candYmax (n m1 m2 : Vec3) (i j : Nat)
+private def candYij_mem_candYmax (n m1 m2 : Vec3) (i j : Nat)
     (hi : i ∈ [0, 1, 2]) (hj : j ∈ [0, 1, 2]) (y : Vec3) (hy : candYij n m1 m2 i j = some y) :
     y ∈ candYmax n m1 m2 := by
   unfold candYmax
   rw [List.mem_flatMap]
   exact ⟨i, hi, List.mem_filterMap.mpr ⟨j, hj, hy⟩⟩
 
-private theorem no2Psum_elim (n m1 m2 a b y1 y2 : Vec3)
+private def no2Psum_elim (n m1 m2 a b y1 y2 : Vec3)
     (hNo : No2PsumObs n m1 m2)
     (ha : a ∈ [m1, m2]) (hb : b ∈ [m1, m2])
     (hy1 : y1 ∈ candYmax n m1 m2) (hy2 : y2 ∈ candYmax n m1 m2)
@@ -2004,7 +2006,7 @@ private theorem no2Psum_elim (n m1 m2 a b y1 y2 : Vec3)
   simp only [p1N, p2N, p3N, p1, p2, p3] at *
   exact ⟨by omega, by omega, by omega⟩
 
-private theorem maxVecUnder_eval_bounds (n : Vec3) (u1 u2 u3 : Int) (y : Vec3)
+private def maxVecUnder_eval_bounds (n : Vec3) (u1 u2 u3 : Int) (y : Vec3)
     (hy : maxVecUnder n u1 u2 u3 = some y) :
     InBox n y ∧
     p1 y = min (n.c1 : Int) (min u1 (min u2 u3)) ∧
@@ -2013,7 +2015,7 @@ private theorem maxVecUnder_eval_bounds (n : Vec3) (u1 u2 u3 : Int) (y : Vec3)
   have hsp := maxVecUnder_spec n u1 u2 u3 y hy
   exact ⟨hsp.1, hsp.2.1, hsp.2.2.1, hsp.2.2.2.1⟩
 
-private theorem exists_large_M_pos : ∀ L : List (Int × Int), (∀ p ∈ L, p.1 > 0) →
+private def exists_large_M_pos : ∀ L : List (Int × Int), (∀ p ∈ L, p.1 > 0) →
     ∃ M : Nat, M > 0 ∧ ∀ p ∈ L, p.1 * (M : Int) + p.2 > 0
   | [], _ => ⟨1, Nat.zero_lt_one, by simp⟩
   | (a, b) :: xs, h => by
@@ -2038,12 +2040,12 @@ private theorem exists_large_M_pos : ∀ L : List (Int × Int), (∀ p ∈ L, p.
         Int.mul_le_mul_of_nonneg_left hM_ge (by omega)
       omega
 
-private theorem mul_triple_M_l {d1 d2 d3 M a b : Int} :
+private def mul_triple_M_l {d1 d2 d3 M a b : Int} :
     d1 * (M * a) + d2 * (M * b) + d3 = (d1 * a + d2 * b) * M + d3 := by
   rw [← Int.mul_assoc d1 M a, ← Int.mul_assoc d2 M b, Int.mul_comm d1 M, Int.mul_comm d2 M,
       Int.mul_assoc M d1 a, Int.mul_assoc M d2 b, ← Int.mul_add, Int.mul_comm M _, Int.add_mul]
 
-private theorem mul_triple_M_m {d1 d2 d3 M a c : Int} :
+private def mul_triple_M_m {d1 d2 d3 M a c : Int} :
     d1 * (M * a) + d2 + d3 * (M * c) = (d1 * a + d3 * c) * M + d2 := by
   have hr : d1 * (M * a) + d2 + d3 * (M * c) = M * (d1 * a) + M * (d3 * c) + d2 := by
     rw [← Int.mul_assoc d1 M a, ← Int.mul_assoc d3 M c, Int.mul_comm d1 M, Int.mul_comm d3 M,
@@ -2051,7 +2053,7 @@ private theorem mul_triple_M_m {d1 d2 d3 M a c : Int} :
     omega
   rw [hr, ← Int.mul_add, Int.mul_comm M _, Int.add_mul]
 
-private theorem mul_triple_M_r {d1 d2 d3 M b c : Int} :
+private def mul_triple_M_r {d1 d2 d3 M b c : Int} :
     d1 + d2 * (M * b) + d3 * (M * c) = (d2 * b + d3 * c) * M + d1 := by
   have hr : d1 + d2 * (M * b) + d3 * (M * c) = M * (d2 * b) + M * (d3 * c) + d1 := by
     rw [← Int.mul_assoc d2 M b, ← Int.mul_assoc d3 M c, Int.mul_comm d2 M, Int.mul_comm d3 M,
@@ -2059,7 +2061,7 @@ private theorem mul_triple_M_r {d1 d2 d3 M b c : Int} :
     omega
   rw [hr, ← Int.mul_add, Int.mul_comm M _, Int.add_mul]
 
-private theorem mul_triple_plane {d1 d2 d3 M a b A0 B0 s : Int} (hs : s = A0 * a + B0 * b) :
+private def mul_triple_plane {d1 d2 d3 M a b A0 B0 s : Int} (hs : s = A0 * a + B0 * b) :
     d1 * (M * a) + d2 * (M * b) + d3 * (M * s - 1) =
     ((d1 + d3 * A0) * a + (d2 + d3 * B0) * b) * M + (-d3) := by
   subst hs
@@ -2089,7 +2091,7 @@ def basisDiffs (n m1 m2 : Vec3) (S : List (Nat × Nat)) : List (Int × Int × In
       (candYij n m1 m2 p.1 p.2).map fun z =>
         (p1 m - p1 z, p2 m - p2 z, p3 m - p3 z)
 
-private theorem mem_basisDiffs (n m1 m2 : Vec3) (S : List (Nat × Nat)) (d : Int × Int × Int) :
+private def mem_basisDiffs (n m1 m2 : Vec3) (S : List (Nat × Nat)) (d : Int × Int × Int) :
     d ∈ basisDiffs n m1 m2 S ↔
       ∃ m ∈ [m1, m2], ∃ p ∈ S, ∃ z, candYij n m1 m2 p.1 p.2 = some z ∧
         d = (p1 m - p1 z, p2 m - p2 z, p3 m - p3 z) := by
@@ -2108,7 +2110,7 @@ private theorem mem_basisDiffs (n m1 m2 : Vec3) (S : List (Nat × Nat)) (d : Int
     refine ⟨m, hm, List.mem_filterMap.mpr ⟨p, hp, ?_⟩⟩
     simp [hz]
 
-private theorem slice_lex_u3_M (n m1 m2 : Vec3) (S : List (Nat × Nat))
+private def slice_lex_u3_M (n m1 m2 : Vec3) (S : List (Nat × Nat))
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ S,
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
       (candBound n m1 m2 i j).2.1 ≤ (candBound n m1 m2 p.1 p.2).2.1 ∧
@@ -2144,7 +2146,7 @@ private theorem slice_lex_u3_M (n m1 m2 : Vec3) (S : List (Nat × Nat))
     dsimp only at hz0
     rw [heq0]; simp only [Int.zero_mul, Int.add_zero]; exact hz0
 
-private theorem slice_lex_u1_M (n m1 m2 : Vec3) (S : List (Nat × Nat))
+private def slice_lex_u1_M (n m1 m2 : Vec3) (S : List (Nat × Nat))
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ S,
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
       (candBound n m1 m2 i j).2.1 ≤ (candBound n m1 m2 p.1 p.2).2.1 ∧
@@ -2180,7 +2182,7 @@ private theorem slice_lex_u1_M (n m1 m2 : Vec3) (S : List (Nat × Nat))
     dsimp only at hz0
     rw [heq0]; simp only [Int.zero_mul, Int.zero_add]; exact hz0
 
-private theorem slice_lex_u3_eps (n m1 m2 : Vec3) (S : List (Nat × Nat))
+private def slice_lex_u3_eps (n m1 m2 : Vec3) (S : List (Nat × Nat))
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ S,
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
       (candBound n m1 m2 i j).2.1 ≤ (candBound n m1 m2 p.1 p.2).2.1 ∧
@@ -2216,7 +2218,7 @@ private theorem slice_lex_u3_eps (n m1 m2 : Vec3) (S : List (Nat × Nat))
     rw [Int.mul_one, mul_triple_M_l]
     exact this
 
-private theorem slice_lex_u2_eps (n m1 m2 : Vec3) (S : List (Nat × Nat))
+private def slice_lex_u2_eps (n m1 m2 : Vec3) (S : List (Nat × Nat))
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ S,
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
       (candBound n m1 m2 i j).2.1 ≤ (candBound n m1 m2 p.1 p.2).2.1 ∧
@@ -2253,7 +2255,7 @@ private theorem slice_lex_u2_eps (n m1 m2 : Vec3) (S : List (Nat × Nat))
     rw [Int.mul_one, mul_triple_M_m]
     exact this
 
-private theorem slice_lex_u1_eps (n m1 m2 : Vec3) (S : List (Nat × Nat))
+private def slice_lex_u1_eps (n m1 m2 : Vec3) (S : List (Nat × Nat))
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ S,
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
       (candBound n m1 m2 i j).2.1 ≤ (candBound n m1 m2 p.1 p.2).2.1 ∧
@@ -2289,7 +2291,7 @@ private theorem slice_lex_u1_eps (n m1 m2 : Vec3) (S : List (Nat × Nat))
     rw [Int.mul_one, mul_triple_M_r]
     exact this
 
-private theorem slice_plane_d0 (n m1 m2 : Vec3) (S : List (Nat × Nat))
+private def slice_plane_d0 (n m1 m2 : Vec3) (S : List (Nat × Nat))
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ S,
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
       (candBound n m1 m2 i j).2.1 ≤ (candBound n m1 m2 p.1 p.2).2.1 ∧
@@ -2344,7 +2346,7 @@ private theorem slice_plane_d0 (n m1 m2 : Vec3) (S : List (Nat × Nat))
       simp only [decide_eq_true_eq]; exact heq
     exact hposM _ hpm
 
-private theorem neg_of_cross_nonneg {p1 p2 q1 q2 : Int}
+private def neg_of_cross_nonneg {p1 p2 q1 q2 : Int}
     (hq1 : 0 < q1) (hp2 : 0 < p2) (hq2 : q2 < 0)
     (h : (-p1) * (-q2) ≥ q1 * p2) : p1 < 0 := by
   apply Classical.byContradiction
@@ -2355,7 +2357,7 @@ private theorem neg_of_cross_nonneg {p1 p2 q1 q2 : Int}
     Int.mul_le_mul_of_nonneg_right (by omega) (by omega)
   omega
 
-private theorem lin_mul_sum_le_zero {a b x y : Int} (ha : 0 < a) (hb : 0 < b)
+private def lin_mul_sum_le_zero {a b x y : Int} (ha : 0 < a) (hb : 0 < b)
     (h : x * b + y * a ≤ 0) :
     (x ≥ 0 → y ≤ 0) ∧ (x > 0 → y < 0) ∧ (y ≥ 0 → x ≤ 0) ∧ (y > 0 → x < 0) := by
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -2380,7 +2382,7 @@ private theorem lin_mul_sum_le_zero {a b x y : Int} (ha : 0 < a) (hb : 0 < b)
     have h2 : 1 * a ≤ y * a := Int.mul_le_mul_of_nonneg_right (by omega) (by omega)
     omega
 
-private theorem lin_mul_sum_lt_zero {a b x y : Int} (ha : 0 < a) (hb : 0 < b)
+private def lin_mul_sum_lt_zero {a b x y : Int} (ha : 0 < a) (hb : 0 < b)
     (h : x * b + y * a < 0) : x < 0 ∨ y < 0 := by
   apply Classical.byContradiction
   intro hno
@@ -2388,7 +2390,7 @@ private theorem lin_mul_sum_lt_zero {a b x y : Int} (ha : 0 < a) (hb : 0 < b)
   have h2 : 0 * a ≤ y * a := Int.mul_le_mul_of_nonneg_right (by omega) (by omega)
   omega
 
-private theorem lin_mul_ge_a_le_zero {a b x y : Int} (ha : 0 < a) (hb : 0 < b)
+private def lin_mul_ge_a_le_zero {a b x y : Int} (ha : 0 < a) (hb : 0 < b)
     (h : x * b + y * a ≤ 0) :
     (x ≥ a → y ≤ -b) ∧ (x > a → y < -b) := by
   constructor
@@ -2408,7 +2410,7 @@ private theorem lin_mul_ge_a_le_zero {a b x y : Int} (ha : 0 < a) (hb : 0 < b)
     have hexp2 : (-b) * a = -(a * b) := by rw [Int.neg_mul, Int.mul_comm b a]
     omega
 
-private theorem lin_mul_ge_1_ge_1mb {a b x y : Int} (ha : 0 < a) (hb : 0 < b)
+private def lin_mul_ge_1_ge_1mb {a b x y : Int} (ha : 0 < a) (hb : 0 < b)
     (h : x * b + y * a ≤ 0) (hx : x ≥ 1) (hy : y ≥ 1 - b) : a ≥ 2 ∧ b ≥ 2 := by
   constructor
   · apply Classical.byContradiction; intro hna
@@ -2422,7 +2424,7 @@ private theorem lin_mul_ge_1_ge_1mb {a b x y : Int} (ha : 0 < a) (hb : 0 < b)
     have h2 : 0 * a ≤ y * a := Int.mul_le_mul_of_nonneg_right (by omega) (by omega)
     omega
 
-private theorem mem_basisMap {α : Type} (n m1 m2 : Vec3) (f : Vec3 → α)
+private def mem_basisMap {α : Type} (n m1 m2 : Vec3) (f : Vec3 → α)
     (S : List (Nat × Nat)) (q : α) :
     q ∈ S.filterMap (fun ij => (candYij n m1 m2 ij.1 ij.2).map f) ↔
       ∃ ij ∈ S, ∃ z, candYij n m1 m2 ij.1 ij.2 = some z ∧ f z = q := by
@@ -2435,7 +2437,7 @@ private theorem mem_basisMap {α : Type} (n m1 m2 : Vec3) (f : Vec3 → α)
   · rintro ⟨ij, hij, z, hz, rfl⟩
     exact ⟨ij, hij, by simp [hz]⟩
 
-private theorem candYij_exists_of_le (n m1 m2 : Vec3) (i j : Nat)
+private def candYij_exists_of_le (n m1 m2 : Vec3) (i j : Nat)
     (h1 : (candBound n m1 m2 i j).1 ≥ 0)
     (h2 : (candBound n m1 m2 i j).2.1 ≥ 0)
     (h3 : (candBound n m1 m2 i j).2.2 ≥ 0) :
@@ -2449,7 +2451,7 @@ private theorem candYij_exists_of_le (n m1 m2 : Vec3) (i j : Nat)
   | none => exact absurd hopt hne
   | some z => exact ⟨z, rfl⟩
 
-private theorem eval_candY01 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def eval_candY01 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hp1_lt : p1 m2 < p1 m1) (hp2_gt : p2 m2 > p2 m1) :
     ∃ z, candYij n m1 m2 0 1 = some z ∧
       p1 z = p1 m1 - 1 ∧ p2 z = p2 m2 - 1 ∧ p3 z = p2 m2 - 1 + n.c3 := by
@@ -2467,7 +2469,7 @@ private theorem eval_candY01 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
   simp only [p1, p2, p3] at *
   refine ⟨z, hz, by omega, by omega, by omega⟩
 
-private theorem eval_candY00 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def eval_candY00 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hp1_lt : p1 m2 < p1 m1) (z : Vec3) (hz : candYij n m1 m2 0 0 = some z) :
     p1 z = p1 m2 - 1 ∧ p2 z = p1 m2 - 1 + n.c2 ∧ p3 z = p1 m2 - 1 + n.c2 + n.c3 := by
   have hev := maxVecUnder_eval_bounds n _ _ _ z hz
@@ -2477,7 +2479,7 @@ private theorem eval_candY00 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
   simp only [p1, p2, p3] at *
   exact ⟨by omega, by omega, by omega⟩
 
-private theorem eval_candY11 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def eval_candY11 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hp1_lt : p1 m2 < p1 m1) (hp2_gt : p2 m2 > p2 m1) :
     ∃ z, candYij n m1 m2 1 1 = some z ∧
       p1 z = min (n.c1 : Int) (p2 m1 - 1) ∧ p2 z = p2 m1 - 1 ∧ p3 z = p2 m1 - 1 + n.c3 := by
@@ -2495,7 +2497,7 @@ private theorem eval_candY11 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
   simp only [p1, p2, p3] at *
   refine ⟨z, hz, by omega, by omega, by omega⟩
 
-private theorem eval_candY22 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def eval_candY22 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hq_pos : min (p3 m1) (p3 m2) ≥ 1) :
     ∃ z, candYij n m1 m2 2 2 = some z ∧
       p1 z = min (n.c1 : Int) (min (p3 m1 - 1) (p3 m2 - 1)) ∧
@@ -2515,7 +2517,7 @@ private theorem eval_candY22 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
   simp only [p1, p2, p3] at *
   refine ⟨z, hz, by omega, by omega, by omega⟩
 
-private theorem eval_candY21 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def eval_candY21 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hp1_lt : p1 m2 < p1 m1) (hp2_gt : p2 m2 > p2 m1) :
     ∃ z, candYij n m1 m2 2 1 = some z ∧
       p1 z = min (n.c1 : Int) (min (p2 m2 - 1) (p3 m1 - 1)) ∧
@@ -2535,13 +2537,13 @@ private theorem eval_candY21 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
   simp only [p1, p2, p3] at *
   refine ⟨z, hz, by omega, by omega, by omega⟩
 
-private theorem case2b_dot_eq {x1 x2 x3 a b t u3 : Int} :
+private def case2b_dot_eq {x1 x2 x3 a b t u3 : Int} :
     x1 * (b * t) + x2 * (a * t) + x3 * u3 = (x1 * b + x2 * a) * t + x3 * u3 := by
   have t1 : x1 * (b * t) = (x1 * b) * t := by rw [Int.mul_assoc]
   have t2 : x2 * (a * t) = (x2 * a) * t := by rw [Int.mul_assoc]
   rw [t1, t2, ← Int.add_mul]
 
-private theorem case2b_dot_eq_m2 {x1 x2 x3 a b t u3 : Int} :
+private def case2b_dot_eq_m2 {x1 x2 x3 a b t u3 : Int} :
     (x1 - a) * (b * t) + (x2 + b) * (a * t) + x3 * u3 = (x1 * b + x2 * a) * t + x3 * u3 := by
   have t1 : (x1 - a) * b + (x2 + b) * a = x1 * b + x2 * a := by
     rw [Int.sub_mul, Int.add_mul, Int.mul_comm a b]; omega
@@ -2720,7 +2722,7 @@ theorem case2b_weighted (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2) (hNo : No2Psum
       dsimp only [b] at hlin
       omega
 
-private theorem case2c_dot_eq {x1 x2 x3 a b c t s : Int} :
+private def case2c_dot_eq {x1 x2 x3 a b c t s : Int} :
     x1 * (b * t) + x2 * (a * t + c * s) + x3 * (b * s) =
     (x1 * b + x2 * a) * t + (x3 * b + x2 * c) * s := by
   have h1 : x1 * (b * t) = (x1 * b) * t := by rw [Int.mul_assoc]
@@ -2731,7 +2733,7 @@ private theorem case2c_dot_eq {x1 x2 x3 a b c t s : Int} :
       ((x1 * b) * t + (x2 * a) * t) + ((x3 * b) * s + (x2 * c) * s) := by omega
   rw [h1, h2, h3, hr, ← Int.add_mul (x1 * b) (x2 * a) t, ← Int.add_mul (x3 * b) (x2 * c) s]
 
-private theorem case2c_dot_eq_m2 {x1 x2 x3 a b c t s : Int} :
+private def case2c_dot_eq_m2 {x1 x2 x3 a b c t s : Int} :
     (x1 - a) * (b * t) + (x2 + b) * (a * t + c * s) + (x3 - c) * (b * s) =
     (x1 * b + x2 * a) * t + (x3 * b + x2 * c) * s := by
   have t1 : (x1 - a) * b + (x2 + b) * a = x1 * b + x2 * a := by
@@ -2740,17 +2742,17 @@ private theorem case2c_dot_eq_m2 {x1 x2 x3 a b c t s : Int} :
     rw [Int.sub_mul, Int.add_mul, Int.mul_comm c b]; omega
   rw [case2c_dot_eq, t1, t2]
 
-private theorem case2c_v1_shift {x1 y1 x2 y2 a b : Int} (hx : x2 = x1 - a) (hy : y2 = y1 + b) :
+private def case2c_v1_shift {x1 y1 x2 y2 a b : Int} (hx : x2 = x1 - a) (hy : y2 = y1 + b) :
     x1 * b + y1 * a = x2 * b + y2 * a := by
   subst hx; subst hy
   rw [Int.sub_mul, Int.add_mul, Int.mul_comm a b]; omega
 
-private theorem case2c_v2_shift {x1 y1 x2 y2 b c : Int} (hx : x2 = x1 - c) (hy : y2 = y1 + b) :
+private def case2c_v2_shift {x1 y1 x2 y2 b c : Int} (hx : x2 = x1 - c) (hy : y2 = y1 + b) :
     x1 * b + y1 * c = x2 * b + y2 * c := by
   subst hx; subst hy
   rw [Int.sub_mul, Int.add_mul, Int.mul_comm c b]; omega
 
-private theorem case2c_pair_00_p3_ge {b c p3m1 p3z p2m1 p2z n3 : Int}
+private def case2c_pair_00_p3_ge {b c p3m1 p3z p2m1 p2z n3 : Int}
     (hb : 0 < b) (hc : 0 < c) (hp3 : p3z - p2z = n3) (hm1c : p3m1 - p2m1 ≤ n3)
     (hlt : (p3m1 - p3z) * b + (p2m1 - p2z) * c < 0) : p3z ≥ p3m1 + 1 := by
   by_cases h2 : p2z < p2m1
@@ -2763,7 +2765,7 @@ private theorem case2c_pair_00_p3_ge {b c p3m1 p3z p2m1 p2z n3 : Int}
     have := (lin_mul_sum_lt_zero hc hb hlt).resolve_left (by omega)
     omega
 
-private theorem case2c_pair_01_p3_lt_elim {b c p3m1 p3m2 p3z p2m1 p2m2 p2z n3 : Int}
+private def case2c_pair_01_p3_lt_elim {b c p3m1 p3m2 p3z p2m1 p2m2 p2z n3 : Int}
     (hb : 0 < b) (_hc : 0 < c) (hb_eq : b = p2m2 - p2m1) (hc_eq : c = p3m1 - p3m2)
     (hm1c : p3m1 - p2m1 ≤ n3) (hp2z : p2z = p2m2 - 1) (hp3z : p3z = p2m2 - 1 + n3)
     (hlt : (p3m1 - p3z) * b + (p2m1 - p2z) * c < 0) : p3z ≥ p3m1 + 1 := by
@@ -2774,7 +2776,7 @@ private theorem case2c_pair_01_p3_lt_elim {b c p3m1 p3m2 p3z p2m1 p2m2 p2z n3 : 
     omega
   · omega
 
-private theorem case2c_d2_neg_of_le {a b x1 x2 y1 y2 : Int} (ha : 0 < a) (hb : 0 < b)
+private def case2c_d2_neg_of_le {a b x1 x2 y1 y2 : Int} (ha : 0 < a) (hb : 0 < b)
     (hlt : (x1 - y1) * b + (x2 - y2) * a < 0) (hle : y1 ≤ x1) : y2 ≥ x2 + 1 := by
   by_cases hgt : x1 - y1 > 0
   · have := (lin_mul_sum_le_zero ha hb (Int.le_of_lt hlt)).2.1 hgt; omega
@@ -2785,20 +2787,20 @@ private theorem case2c_d2_neg_of_le {a b x1 x2 y1 y2 : Int} (ha : 0 < a) (hb : 0
     have hmul : 0 * a ≤ (x2 - y2) * a := Int.mul_le_mul_of_nonneg_right (by omega) (by omega)
     omega
 
-private theorem case2c_obs_01_21 (n m1 m2 y01 y21 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def case2c_obs_01_21 (n m1 m2 y01 y21 : Vec3) (hNo : No2PsumObs n m1 m2)
     (hy01 : y01 ∈ candYmax n m1 m2) (hy21 : y21 ∈ candYmax n m1 m2)
     (h1 : 2 * p1 m1 ≤ p1 y01 + p1 y21) (h2 : 2 * p2 m1 ≤ p2 y01 + p2 y21)
     (h3 : 2 * p3 m1 ≤ p3 y01 + p3 y21) : False :=
   no2Psum_elim n m1 m2 m1 m1 y01 y21 hNo (by simp) (by simp) hy01 hy21
     (by omega) (by omega) (by omega)
 
-private theorem case2c_obs_01_22 (n m1 m2 y01 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def case2c_obs_01_22 (n m1 m2 y01 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
     (hy01 : y01 ∈ candYmax n m1 m2) (hy22 : y22 ∈ candYmax n m1 m2)
     (h1 : p1 m1 + p1 m2 ≤ p1 y01 + p1 y22) (h2 : p2 m1 + p2 m2 ≤ p2 y01 + p2 y22)
     (h3 : p3 m1 + p3 m2 ≤ p3 y01 + p3 y22) : False :=
   no2Psum_elim n m1 m2 m1 m2 y01 y22 hNo (by simp) (by simp) hy01 hy22 h1 h2 h3
 
-private theorem case2c_pair_11 (n m1 m2 y01 y11 y21 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def case2c_pair_11 (n m1 m2 y01 y11 y21 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
     (hy01_mem : y01 ∈ candYmax n m1 m2) (hy21_mem : y21 ∈ candYmax n m1 m2)
     (a b c : Int) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (ha_eq : a = p1 m1 - p1 m2) (hb_eq : b = p2 m2 - p2 m1) (hc_eq : c = p3 m1 - p3 m2)
@@ -2853,7 +2855,7 @@ private theorem case2c_pair_11 (n m1 m2 y01 y11 y21 y22 : Vec3) (hNo : No2PsumOb
     have h2 : (p2 m1 - p2 y21) * a ≤ 0 * a := Int.mul_le_mul_of_nonneg_right (by omega) (by omega)
     omega
 
-private theorem case2c_pair_22 (n m1 m2 y01 y11 y21 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def case2c_pair_22 (n m1 m2 y01 y11 y21 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
     (hy01_mem : y01 ∈ candYmax n m1 m2) (hy21_mem : y21 ∈ candYmax n m1 m2)
     (hy22_mem : y22 ∈ candYmax n m1 m2)
     (a b c : Int) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
@@ -2935,7 +2937,7 @@ private theorem case2c_pair_22 (n m1 m2 y01 y11 y21 y22 : Vec3) (hNo : No2PsumOb
     have h2 : (p2 m1 - p2 y21) * a ≤ 0 * a := Int.mul_le_mul_of_nonneg_right (by omega) (by omega)
     omega
 
-private theorem case2c_pair_21 (n m1 m2 y01 y11 y21 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def case2c_pair_21 (n m1 m2 y01 y11 y21 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
     (hy01_mem : y01 ∈ candYmax n m1 m2) (hy21_mem : y21 ∈ candYmax n m1 m2)
     (_hy22_mem : y22 ∈ candYmax n m1 m2)
     (a b c : Int) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
@@ -3191,7 +3193,7 @@ theorem case2c_weighted (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2) (hNo : No2Psum
 -- Sub-block 6C: Case 1 (dp1 < 0, dp2 > 0, dp3 > 0)
 -- ===========================================================================
 
-private theorem eval_candY02 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def eval_candY02 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hp1_lt : p1 m2 < p1 m1) (hp3_gt : p3 m2 > p3 m1) :
     ∃ z, candYij n m1 m2 0 2 = some z ∧
       p1 z = p1 m1 - 1 ∧ p2 z = min (p1 m1 - 1 + n.c2) (p3 m2 - 1) ∧ p3 z = p3 m2 - 1 := by
@@ -3209,7 +3211,7 @@ private theorem eval_candY02 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
   simp only [p1, p2, p3] at *
   refine ⟨z, hz, by omega, by omega, by omega⟩
 
-private theorem case1_dot_eq {x1 x2 x3 a b c t s : Int} :
+private def case1_dot_eq {x1 x2 x3 a b c t s : Int} :
     x1 * (b * t + c * s) + x2 * (a * t) + x3 * (a * s) =
     (x1 * b + x2 * a) * t + (x1 * c + x3 * a) * s := by
   have h1 : x1 * (b * t + c * s) = (x1 * b) * t + (x1 * c) * s := by
@@ -3220,7 +3222,7 @@ private theorem case1_dot_eq {x1 x2 x3 a b c t s : Int} :
       ((x1 * b) * t + (x2 * a) * t) + ((x1 * c) * s + (x3 * a) * s) := by omega
   rw [h1, h2, h3, hr, ← Int.add_mul (x1 * b) (x2 * a) t, ← Int.add_mul (x1 * c) (x3 * a) s]
 
-private theorem case1_dot_eq_m2 {x1 x2 x3 a b c t s : Int} :
+private def case1_dot_eq_m2 {x1 x2 x3 a b c t s : Int} :
     (x1 - a) * (b * t + c * s) + (x2 + b) * (a * t) + (x3 + c) * (a * s) =
     (x1 * b + x2 * a) * t + (x1 * c + x3 * a) * s := by
   have t1 : (x1 - a) * b + (x2 + b) * a = x1 * b + x2 * a := by
@@ -3229,7 +3231,7 @@ private theorem case1_dot_eq_m2 {x1 x2 x3 a b c t s : Int} :
     rw [Int.sub_mul, Int.add_mul, Int.mul_comm a c]; omega
   rw [case1_dot_eq, t1, t2]
 
-private theorem try_no2Psum (n m1 m2 a1 a2 y1 y2 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def try_no2Psum (n m1 m2 a1 a2 y1 y2 : Vec3) (hNo : No2PsumObs n m1 m2)
     (ha1 : a1 ∈ [m1, m2]) (ha2 : a2 ∈ [m1, m2])
     (hy1 : y1 ∈ candYmax n m1 m2) (hy2 : y2 ∈ candYmax n m1 m2) :
     p1 a1 + p1 a2 > p1 y1 + p1 y2 ∨ p2 a1 + p2 a2 > p2 y1 + p2 y2 ∨ p3 a1 + p3 a2 > p3 y1 + p3 y2 := by
@@ -3241,7 +3243,7 @@ private theorem try_no2Psum (n m1 m2 a1 a2 y1 y2 : Vec3) (hNo : No2PsumObs n m1 
     · exact Or.inr (Or.inl (by omega))
   · exact Or.inl (by omega)
 
-private theorem case1_obs_01_contra (n m1 m2 y01 y02 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def case1_obs_01_contra (n m1 m2 y01 y02 : Vec3) (hNo : No2PsumObs n m1 m2)
     (hy01 : y01 ∈ candYmax n m1 m2) (hy02 : y02 ∈ candYmax n m1 m2)
     (a b : Int) (ha : 0 < a) (hb : 0 < b)
     (ha_eq : a = p1 m1 - p1 m2) (hb_eq : b = p2 m2 - p2 m1)
@@ -3253,7 +3255,7 @@ private theorem case1_obs_01_contra (n m1 m2 y01 y02 : Vec3) (hNo : No2PsumObs n
   exact no2Psum_elim n m1 m2 m1 m2 y01 y02 hNo (by simp) (by simp) hy01 hy02
     (by omega) (by omega) (by omega)
 
-private theorem case1_obs_02_contra (n m1 m2 y02 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def case1_obs_02_contra (n m1 m2 y02 : Vec3) (hNo : No2PsumObs n m1 m2)
     (hy02 : y02 ∈ candYmax n m1 m2)
     (a c : Int) (ha : 0 < a) (hc : 0 < c)
     (ha_eq : a = p1 m1 - p1 m2) (hc_eq : c = p3 m2 - p3 m1)
@@ -3271,7 +3273,7 @@ private theorem case1_obs_02_contra (n m1 m2 y02 : Vec3) (hNo : No2PsumObs n m1 
     exact no2Psum_elim n m1 m2 m1 m2 y02 y02 hNo (by simp) (by simp) hy02 hy02
       (by omega) (by omega) (by omega)
 
-private theorem case1_obs_11_quad_contra (n m1 m2 y01 y11 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def case1_obs_11_quad_contra (n m1 m2 y01 y11 : Vec3) (hNo : No2PsumObs n m1 m2)
     (hy01 : y01 ∈ candYmax n m1 m2) (hy11 : y11 ∈ candYmax n m1 m2)
     (a b c : Int) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hb_eq : b = p2 m2 - p2 m1) (hc_eq : c = p3 m2 - p3 m1)
@@ -3301,7 +3303,7 @@ private theorem case1_obs_11_quad_contra (n m1 m2 y01 y11 : Vec3) (hNo : No2Psum
   exact no2Psum_elim n m1 m2 m1 m1 y01 y11 hNo (by simp) (by simp) hy01 hy11
     (by omega) (by omega) (by omega)
 
-private theorem case1_obs_22_quad_contra (n m1 m2 y02 y11 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def case1_obs_22_quad_contra (n m1 m2 y02 y11 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
     (hy02 : y02 ∈ candYmax n m1 m2) (hy11 : y11 ∈ candYmax n m1 m2)
     (a b c : Int) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (ha_eq : a = p1 m1 - p1 m2) (hb_eq : b = p2 m2 - p2 m1) (hc_eq : c = p3 m2 - p3 m1)
@@ -3350,7 +3352,7 @@ private theorem case1_obs_22_quad_contra (n m1 m2 y02 y11 y22 : Vec3) (hNo : No2
   exact no2Psum_elim n m1 m2 m1 m1 y02 y11 hNo (by simp) (by simp) hy02 hy11
     (by omega) (by omega) (by omega)
 
-private theorem case1_pair_00 (n m1 m2 z1 y01 y02 y11 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def case1_pair_00 (n m1 m2 z1 y01 y02 y11 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
     (hz1_mem : z1 ∈ candYmax n m1 m2) (hy01_mem : y01 ∈ candYmax n m1 m2)
     (hy02_mem : y02 ∈ candYmax n m1 m2) (hy11_mem : y11 ∈ candYmax n m1 m2)
     (a b c : Int) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
@@ -3479,7 +3481,7 @@ private theorem case1_pair_00 (n m1 m2 z1 y01 y02 y11 y22 : Vec3) (hNo : No2Psum
     exact case1_obs_02_contra n m1 m2 y02 hNo hy02_mem a c ha hc ha_eq hc_eq (by omega) hm1_23 hm2_23
       hp02_1 hp02_2 hp02_2gt hp02_3 (Int.le_of_lt hq2_neg)
 
-private theorem case1_pair_02_00 (n m1 m2 y01 y02 y22 z2 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def case1_pair_02_00 (n m1 m2 y01 y02 y22 z2 : Vec3) (hNo : No2PsumObs n m1 m2)
     (hy01_mem : y01 ∈ candYmax n m1 m2) (hy02_mem : y02 ∈ candYmax n m1 m2)
     (hy22_mem : y22 ∈ candYmax n m1 m2) (hz2_mem : z2 ∈ candYmax n m1 m2)
     (a b c : Int) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
@@ -3537,7 +3539,7 @@ private theorem case1_pair_02_00 (n m1 m2 y01 y02 y22 z2 : Vec3) (hNo : No2PsumO
       exact no2Psum_elim n m1 m2 m2 m2 z2 y02 hNo (by simp) (by simp) hz2_mem hy02_mem
         (by omega) (by omega) (by omega)
 
-private theorem case1_pair_02 (n m1 m2 y01 y02 y11 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def case1_pair_02 (n m1 m2 y01 y02 y11 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
     (hy01_mem : y01 ∈ candYmax n m1 m2) (hy02_mem : y02 ∈ candYmax n m1 m2)
     (hy11_mem : y11 ∈ candYmax n m1 m2) (hy22_mem : y22 ∈ candYmax n m1 m2)
     (a b c : Int) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
@@ -3664,7 +3666,7 @@ private theorem case1_pair_02 (n m1 m2 y01 y02 y11 y22 : Vec3) (hNo : No2PsumObs
     exact case1_obs_02_contra n m1 m2 y02 hNo hy02_mem a c ha hc ha_eq hc_eq (by omega) hm1_23 hm2_23
       hp02_1 hp02_2 hp02_2gt hp02_3 (Int.le_of_lt hq2_neg)
 
-private theorem candYij_isSome (n m1 m2 : Vec3) (i j : Nat)
+private def candYij_isSome (n m1 m2 : Vec3) (i j : Nat)
     (h1 : 0 ≤ (candBound n m1 m2 i j).1)
     (h2 : 0 ≤ (candBound n m1 m2 i j).2.1)
     (h3 : 0 ≤ (candBound n m1 m2 i j).2.2) :
@@ -3677,7 +3679,7 @@ private theorem candYij_isSome (n m1 m2 : Vec3) (i j : Nat)
       ⟨⟨0, 0, 0⟩, ⟨Nat.zero_le _, Nat.zero_le _, Nat.zero_le _⟩,
         by simp [p1]; exact h1, by simp [p2]; exact h2, by simp [p3]; exact h3⟩
 
-private theorem case1_dot_split (d1 d2 d3 lam mu a b c : Int) :
+private def case1_dot_split (d1 d2 d3 lam mu a b c : Int) :
     d1 * (lam * b + mu * c) + d2 * (lam * a) + d3 * (mu * a) =
     lam * (d1 * b + d2 * a) + mu * (d1 * c + d3 * a) := by
   rw [Int.mul_add d1 (lam * b) (mu * c), Int.mul_add lam (d1 * b) (d2 * a),
@@ -3688,7 +3690,7 @@ private theorem case1_dot_split (d1 d2 d3 lam mu a b c : Int) :
   have t4 : d3 * (mu * a) = mu * (d3 * a) := by rw [← Int.mul_assoc, Int.mul_comm d3 mu, Int.mul_assoc]
   omega
 
-private theorem case1_m2_q_eq (a b c d1 d2 d3 : Int) (ha : a = p1 m1 - p1 m2) (hb : b = p2 m2 - p2 m1)
+private def case1_m2_q_eq (a b c d1 d2 d3 : Int) (ha : a = p1 m1 - p1 m2) (hb : b = p2 m2 - p2 m1)
     (hc : c = p3 m2 - p3 m1) :
     ((p1 m2 - d1) * b + (p2 m2 - d2) * a = (p1 m1 - d1) * b + (p2 m1 - d2) * a) ∧
     ((p1 m2 - d1) * c + (p3 m2 - d3) * a = (p1 m1 - d1) * c + (p3 m1 - d3) * a) := by
@@ -3707,7 +3709,7 @@ private theorem case1_m2_q_eq (a b c d1 d2 d3 : Int) (ha : a = p1 m1 - p1 m2) (h
     have e3 : (p1 m1 - p1 m2) * (p3 m2 - p3 m1) = (p3 m2 - p3 m1) * (p1 m1 - p1 m2) := Int.mul_comm _ _
     omega
 
-private theorem case1_obs01' (n m1 m2 y01 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def case1_obs01' (n m1 m2 y01 : Vec3) (hNo : No2PsumObs n m1 m2)
     (hy01_mem : y01 ∈ candYmax n m1 m2)
     (a b c : Int) (ha : 0 < a) (hb : 0 < b) (_hc : 0 < c)
     (ha_eq : a = p1 m1 - p1 m2) (hb_eq : b = p2 m2 - p2 m1) (hc_eq : c = p3 m2 - p3 m1)
@@ -3737,7 +3739,7 @@ private theorem case1_obs01' (n m1 m2 y01 : Vec3) (hNo : No2PsumObs n m1 m2)
   exact no2Psum_elim n m1 m2 m1 m2 y01 y01 hNo (by simp) (by simp) hy01_mem hy01_mem
     (by omega) (by omega) (by omega)
 
-private theorem case1_obs11' (n m1 m2 y01 y11 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def case1_obs11' (n m1 m2 y01 y11 : Vec3) (hNo : No2PsumObs n m1 m2)
     (hy01_mem : y01 ∈ candYmax n m1 m2) (hy11_mem : y11 ∈ candYmax n m1 m2)
     (a b c : Int) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hb_eq : b = p2 m2 - p2 m1)
@@ -3765,7 +3767,7 @@ private theorem case1_obs11' (n m1 m2 y01 y11 : Vec3) (hNo : No2PsumObs n m1 m2)
   exact no2Psum_elim n m1 m2 m1 m1 y01 y11 hNo (by simp) (by simp) hy01_mem hy11_mem
     (by omega) (by omega) (by omega)
 
-private theorem case1_pair_22 (n m1 m2 y01 y02 y11 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
+private def case1_pair_22 (n m1 m2 y01 y02 y11 y22 : Vec3) (hNo : No2PsumObs n m1 m2)
     (hy01_mem : y01 ∈ candYmax n m1 m2) (hy02_mem : y02 ∈ candYmax n m1 m2)
     (hy11_mem : y11 ∈ candYmax n m1 m2) (hy22_mem : y22 ∈ candYmax n m1 m2)
     (a b c : Int) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
@@ -3981,7 +3983,7 @@ private theorem case1_pair_22 (n m1 m2 y01 y02 y11 y22 : Vec3) (hNo : No2PsumObs
     exact case1_obs_02_contra n m1 m2 y02 hNo hy02_mem a c ha hc ha_eq hc_eq (by omega) hm1_23 hm2_23
       hp02_1 hp02_2 hp02_2gt hp02_3 (Int.le_of_lt hq2_neg)
 
-private theorem case1_u3_eps_of_y11_gt (n m1 m2 y01 y02 y11 y22 : Vec3)
+private def case1_u3_eps_of_y11_gt (n m1 m2 y01 y02 y11 y22 : Vec3)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 1), (0, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
       (candBound n m1 m2 i j).2.1 ≤ (candBound n m1 m2 p.1 p.2).2.1 ∧
@@ -4120,7 +4122,7 @@ private theorem case1_u3_eps_of_y11_gt (n m1 m2 y01 y02 y11 y22 : Vec3)
       exact no2Psum_elim n m1 m2 m1 m1 zA y11 hNo (by simp) (by simp) hzA_mem hy11_mem
         (by omega) (by omega) (by omega)
 
-private theorem case1_slice_11 (n m1 m2 y01 y02 y11 y22 : Vec3)
+private def case1_slice_11 (n m1 m2 y01 y02 y11 y22 : Vec3)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 1), (0, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
       (candBound n m1 m2 i j).2.1 ≤ (candBound n m1 m2 p.1 p.2).2.1 ∧
@@ -4266,7 +4268,7 @@ private theorem case1_slice_11 (n m1 m2 y01 y02 y11 y22 : Vec3)
               · omega
               · rw [show p3 m2 - p3 y02 = 1 by omega, Int.mul_one] at hcr; omega
 
-private theorem case1_slice_22 (n m1 m2 y01 y02 y11 y22 : Vec3)
+private def case1_slice_22 (n m1 m2 y01 y02 y11 y22 : Vec3)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 1), (0, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
       (candBound n m1 m2 i j).2.1 ≤ (candBound n m1 m2 p.1 p.2).2.1 ∧
@@ -4441,7 +4443,7 @@ private theorem case1_slice_22 (n m1 m2 y01 y02 y11 y22 : Vec3)
           exact no2Psum_elim n m1 m2 m1 m1 zA y22 hNo (by simp) (by simp) hzA_mem hy22_mem
             (by omega) (by omega) (by omega)
 
-private theorem case1_slice_00_L3 (n m1 m2 y00 y01 y02 y11 y22 : Vec3)
+private def case1_slice_00_L3 (n m1 m2 y00 y01 y02 y11 y22 : Vec3)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 1), (0, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
       (candBound n m1 m2 i j).2.1 ≤ (candBound n m1 m2 p.1 p.2).2.1 ∧
@@ -4709,7 +4711,7 @@ private theorem case1_slice_00_L3 (n m1 m2 y00 y01 y02 y11 y22 : Vec3)
             exact no2Psum_elim n m1 m2 m1 m2 y00 y22 hNo (by simp) (by simp) hy00_mem hy22_mem
               (by omega) (by omega) (by omega)
 
-private theorem case1_slice_00_L2 (n m1 m2 y00 y01 y02 y11 y22 : Vec3)
+private def case1_slice_00_L2 (n m1 m2 y00 y01 y02 y11 y22 : Vec3)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 1), (0, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
       (candBound n m1 m2 i j).2.1 ≤ (candBound n m1 m2 p.1 p.2).2.1 ∧
@@ -5084,7 +5086,7 @@ private theorem case1_slice_00_L2 (n m1 m2 y00 y01 y02 y11 y22 : Vec3)
         · exact no2Psum_elim n m1 m2 m2 m2 y01 y02 hNo (by simp) (by simp) hy01_mem hy02_mem
             (by omega) (by omega) (by omega)
 
-private theorem case1_slice_00 (n m1 m2 y00 y01 y02 y11 y22 : Vec3)
+private def case1_slice_00 (n m1 m2 y00 y01 y02 y11 y22 : Vec3)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 1), (0, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
       (candBound n m1 m2 i j).2.1 ≤ (candBound n m1 m2 p.1 p.2).2.1 ∧
@@ -5307,7 +5309,7 @@ theorem case1_weighted (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2) (hNo : No2PsumO
             hp11_1_lb hp11_2 hp11_3 hp22_1_le_n1 hp22_12 hp22_1_lb hp22_2_lb hp22_2_ge hp22_2_le hp22_3
             h2n h2p p1_ hp1S z1 h1p h1n (fun heq => by subst heq; exact eval00 z1 hopt1) hz1_mem hz1_eq h_11 h_22 h_01 h_02
 
-private theorem candYij_eval_00 (n m1 m2 z : Vec3)
+private def candYij_eval_00 (n m1 m2 z : Vec3)
     (hm1 : InBox n m1) (hm2 : InBox n m2) (hp1 : p1 m2 ≤ p1 m1)
     (hz : candYij n m1 m2 0 0 = some z) :
     InBox n z ∧ p1 z = p1 m2 - 1 ∧ p2 z = p1 m2 - 1 + n.c2 ∧ p3 z = p1 m2 - 1 + n.c2 + n.c3 := by
@@ -5321,7 +5323,7 @@ private theorem candYij_eval_00 (n m1 m2 z : Vec3)
   · have := hb.2.2.1; omega
   · have := hb.2.2.2; omega
 
-private theorem candYij_eval_11 (n m1 m2 z : Vec3)
+private def candYij_eval_11 (n m1 m2 z : Vec3)
     (_hm1 : InBox n m1) (hm2 : InBox n m2) (hp2 : p2 m2 ≤ p2 m1)
     (hz : candYij n m1 m2 1 1 = some z) :
     InBox n z ∧
@@ -5339,7 +5341,7 @@ private theorem candYij_eval_11 (n m1 m2 z : Vec3)
   · have := hb.2.2.1; omega
   · have := hb.2.2.2; omega
 
-private theorem candYij_eval_22 (n m1 m2 z : Vec3)
+private def candYij_eval_22 (n m1 m2 z : Vec3)
     (hm1 : InBox n m1) (hp3 : p3 m1 < p3 m2)
     (hz : candYij n m1 m2 2 2 = some z) :
     InBox n z ∧
@@ -5362,7 +5364,7 @@ private theorem candYij_eval_22 (n m1 m2 z : Vec3)
   · have := hb.2.2.1; omega
   · have := hb.2.2.2; omega
 
-private theorem candYij_eval_02 (n m1 m2 z : Vec3)
+private def candYij_eval_02 (n m1 m2 z : Vec3)
     (hm1 : InBox n m1) (hm2 : InBox n m2) (hp1 : p1 m2 ≤ p1 m1) (hp3 : p3 m1 < p3 m2)
     (hz : candYij n m1 m2 0 2 = some z) :
     InBox n z ∧
@@ -5389,7 +5391,7 @@ private theorem candYij_eval_02 (n m1 m2 z : Vec3)
   · have := hb.2.2.1; omega
   · have := hb.2.2.2; omega
 
-private theorem candYij_eval_12 (n m1 m2 z : Vec3)
+private def candYij_eval_12 (n m1 m2 z : Vec3)
     (hm1 : InBox n m1) (hm2 : InBox n m2) (hp2 : p2 m2 ≤ p2 m1) (hp3 : p3 m1 < p3 m2)
     (hz : candYij n m1 m2 1 2 = some z) :
     InBox n z ∧
@@ -5414,7 +5416,7 @@ private theorem candYij_eval_12 (n m1 m2 z : Vec3)
   · have := hb.2.2.1; omega
   · have := hb.2.2.2; omega
 
-private theorem candYij_isSome_22 (n m1 m2 : Vec3) (_hv : ValidT3R2 n m1 m2)
+private def candYij_isSome_22 (n m1 m2 : Vec3) (_hv : ValidT3R2 n m1 m2)
     (hp3_pos : p3 m1 ≥ 1) (hp3 : p3 m1 < p3 m2) :
     ∃ y, candYij n m1 m2 2 2 = some y := by
   have hp_m1 : p1 m1 = (m1.c1 : Int) ∧ p2 m1 = (m1.c1 : Int) + m1.c2 ∧ p3 m1 = (m1.c1 : Int) + m1.c2 + m1.c3 := ⟨rfl, rfl, rfl⟩
@@ -5424,7 +5426,7 @@ private theorem candYij_isSome_22 (n m1 m2 : Vec3) (_hv : ValidT3R2 n m1 m2)
   · simp only [candBound, upperBound3]; omega
   · simp only [candBound, upperBound3]; omega
 
-private theorem candYij_isSome_02 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def candYij_isSome_02 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hp1_pos : p1 m1 ≥ 1) (hp3 : p3 m1 < p3 m2) :
     ∃ y, candYij n m1 m2 0 2 = some y := by
   have hn1 : n.c1 > 0 := hv.1
@@ -5436,7 +5438,7 @@ private theorem candYij_isSome_02 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
   · simp only [candBound, upperBound3]; omega
   · simp only [candBound, upperBound3]; omega
 
-private theorem candYij_isSome_12 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def candYij_isSome_12 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hp2_pos : p2 m1 ≥ 1) (hp3 : p3 m1 < p3 m2) :
     ∃ y, candYij n m1 m2 1 2 = some y := by
   have hn1 : n.c1 > 0 := hv.1
@@ -5448,7 +5450,7 @@ private theorem candYij_isSome_12 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
   · simp only [candBound, upperBound3]; omega
   · simp only [candBound, upperBound3]; omega
 
-private theorem candYij_isSome_00 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def candYij_isSome_00 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hp1_le : p1 m2 ≤ p1 m1) (hp1_pos : p1 m2 ≥ 1) :
     ∃ y, candYij n m1 m2 0 0 = some y := by
   have hn1 : n.c1 > 0 := hv.1
@@ -5460,7 +5462,7 @@ private theorem candYij_isSome_00 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
   · simp only [candBound, upperBound3]; omega
   · simp only [candBound, upperBound3]; omega
 
-private theorem candYij_isSome_11 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def candYij_isSome_11 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hp2_le : p2 m2 ≤ p2 m1) (hp2_pos : p2 m2 ≥ 1) :
     ∃ y, candYij n m1 m2 1 1 = some y := by
   have hn1 : n.c1 > 0 := hv.1
@@ -5472,7 +5474,7 @@ private theorem candYij_isSome_11 (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
   · simp only [candBound, upperBound3]; omega
   · simp only [candBound, upperBound3]; omega
 
-private theorem case2a_branchA_all_nn_22_11 (m1 m2 y12 y22 zB : Vec3)
+private def case2a_branchA_all_nn_22_11 (m1 m2 y12 y22 zB : Vec3)
     (hp1_eq : p1 m1 = p1 m2) (hdp2 : p2 m2 < p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hy22_3 : p3 y22 = p3 m1 - 1) (hy12_2 : p2 y12 = p2 m1 - 1) (hy12_3 : p3 y12 = p3 m2 - 1)
     (hp1_y12_ge : p1 y12 ≥ p1 m1) (_hp1_y22_ge : p1 y22 ≥ p1 m1)
@@ -5543,7 +5545,7 @@ private theorem case2a_branchA_all_nn_22_11 (m1 m2 y12 y22 zB : Vec3)
           · clear h11_11_22 h12_11_22 h_m2m2 h_m1m2 h11_12_22 h_direct h_xle hcr; omega
           · clear h11_11_22 h12_11_22 h22_11_12 h11_12_22 h_m1m2 h_direct hcr hy12_2 hy12_3; omega
 
-private theorem case2a_branchA_all_nn (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_branchA_all_nn (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hp1_eq : p1 m1 = p1 m2) (hdp2 : p2 m2 < p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -5723,7 +5725,7 @@ private theorem case2a_branchA_all_nn (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
                   · rw [hmB_eq] at hdB1 hB1 hB2 hcr h_direct; rw [hy12] at hzB; rcases Option.some.inj hzB with rfl
                     clear h11_12_22 h_m2m2 h_m1m2 h_direct hp2_y22_or hcr; omega
 
-private theorem case2a_branchA_eps_pair (n m1 m2 y00 y22 y02 y12 : Vec3)
+private def case2a_branchA_eps_pair (n m1 m2 y00 y22 y02 y12 : Vec3)
     (hm1 : InBox n m1) (hm2 : InBox n m2)
     (hp1_eq : p1 m1 = p1 m2) (hdp2 : p2 m2 < p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hp1_y22_ge : p1 y22 ≥ p1 m1 + 1)
@@ -5823,7 +5825,7 @@ private theorem case2a_branchA_eps_pair (n m1 m2 y00 y22 y02 y12 : Vec3)
       · rw [hy02] at hzA; rcases Option.some.inj hzA with rfl; omega
       · rw [hy12] at hzA; rcases Option.some.inj hzA with rfl; omega
 
-private theorem case2a_branchA_eps (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_branchA_eps (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hp1_eq : p1 m1 = p1 m2) (hdp2 : p2 m2 < p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -5911,7 +5913,7 @@ private theorem case2a_branchA_eps (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
             hy02_2_le2 hy02_2_le3 hy02_3 hy12_1_le1 hy12_1_le2 hy12_2 hy12_3 hp1_y12_ge2
             hp2_y22_or mA mB zA zB hmA hmB pA pB hpAS hpBS hzA hzB hA1 hA2 hB1 hB2 hcr h12_00_22 h11_00_22 h22_00_12
 
-private theorem case2a_branchA (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_branchA (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hp1_eq : p1 m1 = p1 m2) (hdp2 : p2 m2 < p2 m1)
     (hdp3 : p3 m1 < p3 m2) : Weighted n m1 m2 := by
   let S : List (Nat × Nat) := [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)]
@@ -5963,7 +5965,7 @@ private theorem case2a_branchA (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
         exact he22.2.1 (p1 m1 + 1) (by simp only [p1]; omega) (by omega)
     exact case2a_branchA_eps n m1 m2 hv hNo hp1_eq hdp2 hdp3 hdom y00 y22 y02 y12 hy00 hy22 hy02 hy12 hp1_y22_ge
 
-private theorem case2a_m2_q_eq (m1 m2 z : Vec3) :
+private def case2a_m2_q_eq (m1 m2 z : Vec3) :
     let a := p1 m1 - p1 m2
     let b := p2 m1 - p2 m2
     let c := p3 m2 - p3 m1
@@ -5990,7 +5992,7 @@ private theorem case2a_m2_q_eq (m1 m2 z : Vec3) :
       rw [Int.neg_mul, Int.mul_comm (p3 m2 - p3 m1)]; omega
     omega
 
-private theorem case2a_q1_02_pos (n m1 m2 y02 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_q1_02_pos (n m1 m2 y02 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hy02 : candYij n m1 m2 0 2 = some y02) :
     (p1 m1 - p1 y02) * (p3 m2 - p3 m1) + (p3 m1 - p3 y02) * (p1 m1 - p1 m2) > 0 := by
@@ -6019,7 +6021,7 @@ private theorem case2a_q1_02_pos (n m1 m2 y02 : Vec3) (hv : ValidT3R2 n m1 m2)
   exact no2Psum_elim n m1 m2 m1 m2 y02 y02 hNo (by simp) (by simp) hy02_mem hy02_mem
     (by omega) (by omega) (by omega)
 
-private theorem case2a_q2_12_pos (n m1 m2 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_q2_12_pos (n m1 m2 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (_hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hy12 : candYij n m1 m2 1 2 = some y12) :
     (p2 m1 - p2 y12) * (p3 m2 - p3 m1) + (p3 m1 - p3 y12) * (p2 m1 - p2 m2) > 0 := by
@@ -6050,7 +6052,7 @@ private theorem case2a_q2_12_pos (n m1 m2 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
   exact no2Psum_elim n m1 m2 m1 m2 y12 y12 hNo (by simp) (by simp) hy12_mem hy12_mem
     (by omega) (by omega) (by omega)
 
-private theorem case2a_q2_11_pos (n m1 m2 y11 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_q2_11_pos (n m1 m2 y11 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hy11 : candYij n m1 m2 1 1 = some y11) :
     (p2 m1 - p2 y11) * (p3 m2 - p3 m1) + (p3 m1 - p3 y11) * (p2 m1 - p2 m2) > 0 := by
@@ -6101,7 +6103,7 @@ private theorem case2a_q2_11_pos (n m1 m2 y11 : Vec3) (hv : ValidT3R2 n m1 m2)
     exact no2Psum_elim n m1 m2 m2 m2 y11 y12 hNo (by simp) (by simp) hy11_mem hy12_mem
       (by omega) (by omega) (by omega)
 
-private theorem case2a_single22_c1 (n m1 m2 y22 y02 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_single22_c1 (n m1 m2 y22 y02 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hy22 : candYij n m1 m2 2 2 = some y22) (hy02 : candYij n m1 m2 0 2 = some y02)
     (hq1 : (p1 m1 - p1 y22) * (p3 m2 - p3 m1) + (p3 m1 - p3 y22) * (p1 m1 - p1 m2) ≤ 0)
@@ -6143,7 +6145,7 @@ private theorem case2a_single22_c1 (n m1 m2 y22 y02 : Vec3) (hv : ValidT3R2 n m1
   exact no2Psum_elim n m1 m2 m1 m1 y02 y22 hNo (by simp) (by simp) hy02_mem hy22_mem
     (by omega) (by omega) (by omega)
 
-private theorem case2a_single22_y00_pair (n m1 m2 y00 y11 y22 y02 y12 : Vec3)
+private def case2a_single22_y00_pair (n m1 m2 y00 y11 y22 y02 y12 : Vec3)
     (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hc1 : p3 m2 - p3 m1 = 1)
     (hy00 : candYij n m1 m2 0 0 = some y00) (hy11 : candYij n m1 m2 1 1 = some y11)
     (hy22 : candYij n m1 m2 2 2 = some y22) (hy02 : candYij n m1 m2 0 2 = some y02)
@@ -6266,7 +6268,7 @@ private theorem case2a_single22_y00_pair (n m1 m2 y00 y11 y22 y02 y12 : Vec3)
   · cases m1; dsimp only at *; congr 1 <;> omega
   · cases m2; dsimp only at *; congr 1 <;> omega
 
-private theorem case2a_single22_y00_some (n m1 m2 y00 y11 y22 y02 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_single22_y00_some (n m1 m2 y00 y11 y22 y02 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hc1 : p3 m2 - p3 m1 = 1)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -6392,7 +6394,7 @@ private theorem case2a_single22_y00_some (n m1 m2 y00 y11 y22 y02 y12 : Vec3) (h
           mA mB zA zB hmA hmB pA pB hpAS hpBS hzA hzB hAne hBne hA1 hA2 hB1 hB2
           h11_00_22 h11_02_12)
 
-private theorem case2a_single22_d0_11_pair (n m1 m2 y11 y22 y02 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_single22_d0_11_pair (n m1 m2 y11 y22 y02 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hc1 : p3 m2 - p3 m1 = 1)
     (hy00_cond : ∀ y00, candYij n m1 m2 0 0 = some y00 → p1 y00 ≤ p1 y11 ∧ p2 y00 = p2 y11 ∧ p3 y00 = p3 y11)
     (hy11 : candYij n m1 m2 1 1 = some y11) (hy22 : candYij n m1 m2 2 2 = some y22)
@@ -6532,7 +6534,7 @@ private theorem case2a_single22_d0_11_pair (n m1 m2 y11 y22 y02 y12 : Vec3) (hv 
   · cases m1; dsimp only at *; congr 1 <;> omega
   · cases m2; dsimp only at *; congr 1 <;> omega
 
-private theorem case2a_single22_d0_11_gt (n m1 m2 y11 y22 y02 y12 : Vec3)
+private def case2a_single22_d0_11_gt (n m1 m2 y11 y22 y02 y12 : Vec3)
     (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (_hdp3 : p3 m1 < p3 m2) (hc1 : p3 m2 - p3 m1 = 1)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -6600,7 +6602,7 @@ private theorem case2a_single22_d0_11_gt (n m1 m2 y11 y22 y02 y12 : Vec3)
     have h3 : p3 m2 - p3 y12 = 1 := by omega
     rw [h3, Int.one_mul]; omega
 
-private theorem case2a_single22_d0_11 (n m1 m2 y11 y22 y02 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_single22_d0_11 (n m1 m2 y11 y22 y02 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hc1 : p3 m2 - p3 m1 = 1)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -6757,7 +6759,7 @@ private theorem case2a_single22_d0_11 (n m1 m2 y11 y22 y02 y12 : Vec3) (hv : Val
           hy02_1 hy02_2_le3 hy02_3 hy12_2 hy12_3 hp1_12_ge_11 hp1_22 hp2_22 hp3_11
           (by omega) h11_11_22 h11_02_12
 
-private theorem case2a_single22_all_d3 (n m1 m2 y22 y02 y12 : Vec3)
+private def case2a_single22_all_d3 (n m1 m2 y22 y02 y12 : Vec3)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hm1 : InBox n m1) (hm2 : InBox n m2)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
@@ -6894,7 +6896,7 @@ private theorem case2a_single22_all_d3 (n m1 m2 y22 y02 y12 : Vec3)
         rcases hp2_02_or with h_or | h_or <;> omega
       · rw [hy12] at hz; rcases Option.some.inj hz with rfl; clear hp2_02_or; omega
 
-private theorem case2a_single22_00_gt (n m1 m2 y00 y22 y02 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_single22_00_gt (n m1 m2 y00 y22 y02 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (_hdp3 : p3 m1 < p3 m2) (hc1 : p3 m2 - p3 m1 = 1)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -6979,7 +6981,7 @@ private theorem case2a_single22_00_gt (n m1 m2 y00 y22 y02 y12 : Vec3) (hv : Val
         have h2 : p2 m2 - p2 y12 = 1 := by omega
         rw [h2, Int.one_mul]; omega
 
-private theorem case2a_single22_11_gt (n m1 m2 y11 y22 y02 y12 : Vec3)
+private def case2a_single22_11_gt (n m1 m2 y11 y22 y02 y12 : Vec3)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hc1 : p3 m2 - p3 m1 = 1)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -7051,7 +7053,7 @@ private theorem case2a_single22_11_gt (n m1 m2 y11 y22 y02 y12 : Vec3)
         have h2 : p2 m2 - p2 y12 = 1 := by omega
         rw [h2, Int.one_mul]; omega
 
-private theorem case2a_single_22 (n m1 m2 y22 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_single_22 (n m1 m2 y22 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -7168,7 +7170,7 @@ private theorem case2a_single_22 (n m1 m2 y22 : Vec3) (hv : ValidT3R2 n m1 m2)
           h00 hy11 hy22 hy02 hy12 hm2_c1_0 hy11_2 hy11_3 hy22_1_le3 hy22_2_le3 hy22_3 hy02_1 hy02_3
           hy12_2 hy12_3 hp1_22 hp2_22 (by omega))
 
-private theorem case2a_plane_dot (d1 d2 d3 a b c u1 u2 : Int) :
+private def case2a_plane_dot (d1 d2 d3 a b c u1 u2 : Int) :
     d1 * (u1 * c) + d2 * (u2 * c) + d3 * (u1 * a + u2 * b) =
     (d1 * c + d3 * a) * u1 + (d2 * c + d3 * b) * u2 := by
   have h1 : d1 * (u1 * c) = (d1 * c) * u1 := by rw [Int.mul_comm u1 c, Int.mul_assoc]
@@ -7177,7 +7179,7 @@ private theorem case2a_plane_dot (d1 d2 d3 a b c u1 u2 : Int) :
     rw [Int.mul_add, Int.mul_comm u1 a, Int.mul_comm u2 b, Int.mul_assoc, Int.mul_assoc]
   rw [h1, h2, h3, Int.add_mul, Int.add_mul]; omega
 
-private theorem slice_plane_m12 (n m1 m2 : Vec3) (S : List (Nat × Nat))
+private def slice_plane_m12 (n m1 m2 : Vec3) (S : List (Nat × Nat))
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ S,
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
       (candBound n m1 m2 i j).2.1 ≤ (candBound n m1 m2 p.1 p.2).2.1 ∧
@@ -7207,7 +7209,7 @@ private theorem slice_plane_m12 (n m1 m2 : Vec3) (S : List (Nat × Nat))
     (p1 m1 - p1 m2) (p2 m1 - p2 m2) (p3 m2 - p3 m1) u1 u2]
   exact h
 
-private theorem case2a_single_11_false (n m1 m2 y11 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_single_11_false (n m1 m2 y11 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hy11 : candYij n m1 m2 1 1 = some y11)
     (hq2 : (p2 m1 - p2 y11) * (p3 m2 - p3 m1) + (p3 m1 - p3 y11) * (p2 m1 - p2 m2) ≤ 0) :
@@ -7271,7 +7273,7 @@ private theorem case2a_single_11_false (n m1 m2 y11 : Vec3) (hv : ValidT3R2 n m1
     exact no2Psum_elim n m1 m2 m2 m2 y02 y11 hNo (by simp) (by simp) hy02_mem hy11_mem
       (by clear hq2; omega) (by clear hq2; omega) (by clear hq2; omega)
 
-private theorem case2a_single_02_false (n m1 m2 y02 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_single_02_false (n m1 m2 y02 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hy02 : candYij n m1 m2 0 2 = some y02)
     (hq1 : (p1 m1 - p1 y02) * (p3 m2 - p3 m1) + (p3 m1 - p3 y02) * (p1 m1 - p1 m2) ≤ 0)
@@ -7324,7 +7326,7 @@ private theorem case2a_single_02_false (n m1 m2 y02 : Vec3) (hv : ValidT3R2 n m1
     · exact no2Psum_elim n m1 m2 m1 m2 y02 y02 hNo (by simp) (by simp) hy02_mem hy02_mem
         (by omega) (by omega) (by omega)
 
-private theorem case2a_single_12_false (n m1 m2 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_single_12_false (n m1 m2 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hy12 : candYij n m1 m2 1 2 = some y12)
     (_hq1 : (p1 m1 - p1 y12) * (p3 m2 - p3 m1) + (p3 m1 - p3 y12) * (p1 m1 - p1 m2) ≤ 0)
@@ -7385,7 +7387,7 @@ private theorem case2a_single_12_false (n m1 m2 y12 : Vec3) (hv : ValidT3R2 n m1
       · exact no2Psum_elim n m1 m2 m1 m2 y02 y12 hNo (by simp) (by simp) hy02_mem hy12_mem
           (by omega) (by omega) (by omega)
 
-private theorem case2a_single_00_bpos_false (n m1 m2 y00 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_single_00_bpos_false (n m1 m2 y00 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 < p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hy00 : candYij n m1 m2 0 0 = some y00) (hp3_00_gt : p3 y00 ≥ p3 m2 + 1) :
     False := by
@@ -7425,7 +7427,7 @@ private theorem case2a_single_00_bpos_false (n m1 m2 y00 : Vec3) (hv : ValidT3R2
     exact no2Psum_elim n m1 m2 m2 m2 y02 y11 hNo (by simp) (by simp) hy02_mem hy11_mem
       (by omega) (by omega) (by omega)
 
-private theorem case2a_single_00_b0_u3_single (n m1 m2 y00 y11 y22 y02 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_single_00_b0_u3_single (n m1 m2 y00 y11 y22 y02 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hb0 : p2 m1 = p2 m2) (hdp3 : p3 m1 < p3 m2)
     (hy00 : candYij n m1 m2 0 0 = some y00) (hy11 : candYij n m1 m2 1 1 = some y11)
     (hy22 : candYij n m1 m2 2 2 = some y22) (hy02 : candYij n m1 m2 0 2 = some y02)
@@ -7523,7 +7525,7 @@ private theorem case2a_single_00_b0_u3_single (n m1 m2 y00 y11 y22 y02 y12 : Vec
     · rw [hm_eq, hz_eq] at hq2 hnot
       omega
 
-private theorem case2a_single_00_b0_u3_pair (n m1 m2 y00 y11 y22 y02 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_single_00_b0_u3_pair (n m1 m2 y00 y11 y22 y02 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hb0 : p2 m1 = p2 m2) (hdp3 : p3 m1 < p3 m2)
     (hy00 : candYij n m1 m2 0 0 = some y00) (hy11 : candYij n m1 m2 1 1 = some y11)
     (hy22 : candYij n m1 m2 2 2 = some y22) (hy02 : candYij n m1 m2 0 2 = some y02)
@@ -7572,7 +7574,7 @@ private theorem case2a_single_00_b0_u3_pair (n m1 m2 y00 y11 y22 y02 y12 : Vec3)
       exact no2Psum_elim n m1 m2 m1 m2 y02 y11 hNo (by simp) (by simp) hy02_mem hy11_mem
         (by omega) (by omega) (by omega)
 
-private theorem case2a_single_00_b0_u3 (n m1 m2 y00 y11 y22 y02 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_single_00_b0_u3 (n m1 m2 y00 y11 y22 y02 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hb0 : p2 m1 = p2 m2) (hdp3 : p3 m1 < p3 m2)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -7660,7 +7662,7 @@ private theorem case2a_single_00_b0_u3 (n m1 m2 y00 y11 y22 y02 y12 : Vec3) (hv 
     exact case2a_single_00_b0_u3_pair n m1 m2 y00 y11 y22 y02 y12 hv hNo hdp1 hb0 hdp3 hy00 hy11 hy22 hy02 hy12
       hp3_00_gt hp2_00_ge mA zA hmA hzA_eq (by omega) mB zB hmB hzB_eq hB1 hB2
 
-private theorem case2a_single_00 (n m1 m2 y00 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_single_00 (n m1 m2 y00 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -7827,12 +7829,12 @@ private theorem case2a_single_00 (n m1 m2 y00 : Vec3) (hv : ValidT3R2 n m1 m2)
         · exact False.elim (no2Psum_elim n m1 m2 m2 m2 y00 y12 hNo (by simp) (by simp) hy00_mem hy12_mem (by omega) (by omega) (by omega))
         · exact Or.inl ⟨by omega, by omega, Or.inl (by omega)⟩
 
-private theorem mul3_swap (a b c : Int) : a * (b * c) = c * (b * a) := by
+private def mul3_swap (a b c : Int) : a * (b * c) = c * (b * a) := by
   calc a * (b * c) = (a * b) * c := (Int.mul_assoc a b c).symm
     _ = c * (a * b) := Int.mul_comm _ c
     _ = c * (b * a) := by rw [Int.mul_comm a b]
 
-private theorem cross_sub_identity (a b c : Int) :
+private def cross_sub_identity (a b c : Int) :
     b * ((a + 1) * c - 1) - a * ((b + 1) * c + 1) = (b - a) * c - (a + b) := by
   simp only [Int.mul_sub, Int.mul_add, Int.add_mul, Int.mul_one, Int.one_mul, Int.sub_mul]
   have h1 : b * (a * c) = a * (b * c) := by
@@ -7840,7 +7842,7 @@ private theorem cross_sub_identity (a b c : Int) :
   rw [h1]
   omega
 
-private theorem mul_sub_bound (x y c b : Int) (hx : x ≤ b) (hy : y ≤ -2 * c - 1) (hc : c ≥ 1) (hb : b ≥ 1) :
+private def mul_sub_bound (x y c b : Int) (hx : x ≤ b) (hy : y ≤ -2 * c - 1) (hc : c ≥ 1) (hb : b ≥ 1) :
     x * c + y * b < 0 := by
   have h1 : x * c ≤ b * c := Int.mul_le_mul_of_nonneg_right hx (by omega)
   have h2 : y * b ≤ (-2 * c - 1) * b := Int.mul_le_mul_of_nonneg_right hy (by omega)
@@ -7852,7 +7854,7 @@ private theorem mul_sub_bound (x y c b : Int) (hx : x ≤ b) (hy : y ≤ -2 * c 
   have h4 : b * c ≥ 1 := Int.mul_pos hb hc
   omega
 
-private theorem mul_sub_bound2 (x y c b : Int) (hx : x ≤ b + 1) (hy : y ≤ -2 * c - 1) (hc : c ≥ 1) (hb : b ≥ 1) :
+private def mul_sub_bound2 (x y c b : Int) (hx : x ≤ b + 1) (hy : y ≤ -2 * c - 1) (hc : c ≥ 1) (hb : b ≥ 1) :
     x * c + y * b < 0 := by
   have h1 : x * c ≤ (b + 1) * c := Int.mul_le_mul_of_nonneg_right hx (by omega)
   have h2 : y * b ≤ (-2 * c - 1) * b := Int.mul_le_mul_of_nonneg_right hy (by omega)
@@ -7866,7 +7868,7 @@ private theorem mul_sub_bound2 (x y c b : Int) (hx : x ≤ b + 1) (hy : y ≤ -2
   rw [Int.one_mul] at h3
   omega
 
-private theorem case2a_pB_02_false (n m1 m2 y02 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_pB_02_false (n m1 m2 y02 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hy02 : candYij n m1 m2 0 2 = some y02)
     (hq1 : (p1 m1 - p1 y02) * (p3 m2 - p3 m1) + (p3 m1 - p3 y02) * (p1 m1 - p1 m2) ≤ 0) :
@@ -7915,7 +7917,7 @@ private theorem case2a_pB_02_false (n m1 m2 y02 : Vec3) (hv : ValidT3R2 n m1 m2)
     · exact no2Psum_elim n m1 m2 m1 m2 y02 y02 hNo (by simp) (by simp) hy02_mem hy02_mem
         (by omega) (by omega) (by omega)
 
-private theorem case2a_pA_12_false (n m1 m2 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_pA_12_false (n m1 m2 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hy12 : candYij n m1 m2 1 2 = some y12)
     (hq2 : (p2 m1 - p2 y12) * (p3 m2 - p3 m1) + (p3 m1 - p3 y12) * (p2 m1 - p2 m2) ≤ 0) :
@@ -7972,7 +7974,7 @@ private theorem case2a_pA_12_false (n m1 m2 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
       · exact no2Psum_elim n m1 m2 m1 m2 y02 y12 hNo (by simp) (by simp) hy02_mem hy12_mem
           (by omega) (by omega) (by omega)
 
-private theorem case2a_pair_00_imposs (n m1 m2 y00 zB : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_pair_00_imposs (n m1 m2 y00 zB : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hy00 : candYij n m1 m2 0 0 = some y00)
     (hqA1 : (p1 m1 - p1 y00) * (p3 m2 - p3 m1) + (p3 m1 - p3 y00) * (p1 m1 - p1 m2) > 0)
@@ -8136,7 +8138,7 @@ private theorem case2a_pair_00_imposs (n m1 m2 y00 zB : Vec3) (hv : ValidT3R2 n 
         clear hqA1 hqA2 hqB1 hqB2 hA1' hA2'
         omega
 
-private theorem case2a_pair_02_imposs (n m1 m2 y02 zB : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_pair_02_imposs (n m1 m2 y02 zB : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hy02 : candYij n m1 m2 0 2 = some y02)
     (hqA1 : (p1 m1 - p1 y02) * (p3 m2 - p3 m1) + (p3 m1 - p3 y02) * (p1 m1 - p1 m2) > 0)
@@ -8328,7 +8330,7 @@ private theorem case2a_pair_02_imposs (n m1 m2 y02 zB : Vec3) (hv : ValidT3R2 n 
         clear hqA1 hqB2
         exact no2Psum_elim n m1 m2 m1 m1 y02 zB hNo (by simp) (by simp) hy02_mem hzB_mem (by omega) (by omega) (by omega)
 
-private theorem case2a_pair_22_imposs (n m1 m2 y22 zB : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_pair_22_imposs (n m1 m2 y22 zB : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hy22 : candYij n m1 m2 2 2 = some y22)
     (hqA1 : (p1 m1 - p1 y22) * (p3 m2 - p3 m1) + (p3 m1 - p3 y22) * (p1 m1 - p1 m2) > 0)
@@ -8587,7 +8589,7 @@ private theorem case2a_pair_22_imposs (n m1 m2 y22 zB : Vec3) (hv : ValidT3R2 n 
             exact no2Psum_elim n m1 m2 m1 m2 zB y02 hNo (by simp) (by simp) hzB_mem hy02_mem
               (by omega) (by omega) (by omega)
 
-private theorem case2a_pairs_02_22_c1 (n m1 m2 y02 y22 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_pairs_02_22_c1 (n m1 m2 y02 y22 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hc1 : p3 m2 - p3 m1 = 1)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -8700,7 +8702,7 @@ private theorem case2a_pairs_02_22_c1 (n m1 m2 y02 y22 : Vec3) (hv : ValidT3R2 n
     exact no2Psum_elim n m1 m2 m1 m1 y00 y22 hNo (by simp) (by simp) hy00_mem hy22_mem
       (by omega) (by omega) (by omega)
 
-private theorem case2a_pairs_02_22 (n m1 m2 y02 y22 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_pairs_02_22 (n m1 m2 y02 y22 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -8763,7 +8765,7 @@ private theorem case2a_pairs_02_22 (n m1 m2 y02 y22 : Vec3) (hv : ValidT3R2 n m1
     clear hqA1 hqA2 hqB1 hqB2
     exact no2Psum_elim n m1 m2 m1 m2 y02 y12 hNo (by simp) (by simp) hy02_mem hy12_mem (by omega) (by omega) (by omega)
 
-private theorem case2a_pairs_22_12_c1 (n m1 m2 y22 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_pairs_22_12_c1 (n m1 m2 y22 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hc1 : p3 m2 - p3 m1 = 1)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -8871,7 +8873,7 @@ private theorem case2a_pairs_22_12_c1 (n m1 m2 y22 y12 : Vec3) (hv : ValidT3R2 n
       exact no2Psum_elim n m1 m2 m1 m1 y11 y22 hNo (by simp) (by simp) hy11_mem hy22_mem
         (by omega) (by omega) (by omega)
 
-private theorem case2a_pairs_22_12 (n m1 m2 y22 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_pairs_22_12 (n m1 m2 y22 y12 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -8943,7 +8945,7 @@ private theorem case2a_pairs_22_12 (n m1 m2 y22 y12 : Vec3) (hv : ValidT3R2 n m1
       exact no2Psum_elim n m1 m2 m1 m1 y22 y12 hNo (by simp) (by simp) hy22_mem hy12_mem (by omega) (by omega) (by omega)
   exact case2a_pairs_22_12_c1 n m1 m2 y22 y12 hv hNo hdp1 hdp2 hc1 hdom hy22 hy12 hqA1 hqA2 hqB1
 
-private theorem case2a_pairs (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2) (hNo : No2PsumObs n m1 m2)
+private def case2a_pairs (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2) (hNo : No2PsumObs n m1 m2)
     (hdp1 : p1 m2 < p1 m1) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2)
     (hdom : ∀ i ∈ [0, 1, 2], ∀ j ∈ [0, 1, 2], ∃ p ∈ [(0, 0), (1, 1), (2, 2), (0, 2), (1, 2)],
       (candBound n m1 m2 i j).1 ≤ (candBound n m1 m2 p.1 p.2).1 ∧
@@ -8985,7 +8987,7 @@ private theorem case2a_pairs (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2) (hNo : No
     · exact False.elim (case2a_pair_02_imposs n m1 m2 zA zB hv hNo hdp1 hdp2 hdp3 hzA hqA1 hqA2 (1, 2) (Or.inr (Or.inr rfl)) hzB hqB1 hqB2)
   · exact False.elim (case2a_pA_12_false n m1 m2 zA hv hNo hdp1 hdp2 hdp3 hzA (by omega))
 
-private theorem case2a_classification (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
+private def case2a_classification (n m1 m2 : Vec3) (hv : ValidT3R2 n m1 m2)
     (hNo : No2PsumObs n m1 m2) (hdp2 : p2 m2 ≤ p2 m1) (hdp3 : p3 m1 < p3 m2) :
     Weighted n m1 m2 ∨ InFamily1 n m1 m2 ∨ InFamily2 n m1 m2 := by
   by_cases hp1_eq : p1 m1 = p1 m2
