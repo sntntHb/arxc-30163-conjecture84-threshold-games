@@ -1,0 +1,26 @@
+{
+  "title": "Pure Lean 4 Formalization of Conjecture 8.4 (Ct3r2) for t=3, r=2 Threshold Games (ARXC-30163)",
+  "upload_type": "software",
+  "description": "Standalone zero-import Lean 4.36.0 formal proof of Freixas, Freixas & Kurz (arXiv:1603.00329v2) Conjecture 8.4 (Ct3r2): characterizing Weighted iff 3-Trade-Robustness and exact classification of 2-TR non-3-TR exceptions into InFamily1 U InFamily2, accompanied by pure-stdlib Python exhaustive and adversarial trace verification.",
+  "creators": [
+    {
+      "name": "sntntHb"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "Lean 4",
+    "formal verification",
+    "simple games",
+    "weighted voting games",
+    "trade robustness",
+    "ARXC-30163"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:1603.00329v2",
+      "relation": "isSupplementTo",
+      "scheme": "arxiv"
+    }
+  ]
+}

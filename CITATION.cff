@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Pure Lean 4 Formalization of Conjecture 8.4 (Ct3r2) for t=3, r=2 Threshold Games (ARXC-30163)"
+message: "If you use this Lean 4 formalization or verification suite, please cite it as below."
+type: software
+authors:
+  - alias: sntntHb
+    name: sntntHb
+repository-code: "https://github.com/sntntHb/arxc-30163-conjecture84-threshold-games"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-02"
+keywords:
+  - lean4
+  - formal-verification
+  - threshold-games
+  - weighted-simple-games
+  - trade-robustness
+  - conjecture-8-4
+  - arxc-30163
