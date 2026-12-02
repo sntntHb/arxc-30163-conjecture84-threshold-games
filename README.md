@@ -1,6 +1,12 @@
 # ARXC-30163: Pure Lean 4 Formalization of Conjecture 8.4 (`Ct3r2`)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24758197.svg)](https://doi.org/10.5281/zenodo.24758197)
 [![Verify Lean 4 Proof & Adversarial Traces](https://github.com/sntntHb/arxc-30163-conjecture84-threshold-games/actions/workflows/verify.yml/badge.svg)](https://github.com/sntntHb/arxc-30163-conjecture84-threshold-games/actions/workflows/verify.yml)
+[![Unsolved Science PR #3972](https://img.shields.io/badge/unsolved--science-PR%20%233972-blue)](https://github.com/Okidoki9903/unsolved-science/pull/3972)
+
+- **Zenodo Archive (v1.0.1):** [https://doi.org/10.5281/zenodo.24758197](https://doi.org/10.5281/zenodo.24758197) ([Record 24758197](https://zenodo.org/records/24758197))
+- **Concept DOI (all versions):** [https://doi.org/10.5281/zenodo.24758196](https://doi.org/10.5281/zenodo.24758196)
+- **Unsolved Science PR:** [`Okidoki9903/unsolved-science#3972`](https://github.com/Okidoki9903/unsolved-science/pull/3972)
 
 Standalone zero-import **Lean 4.36.0** formal proof (core library only, no Mathlib, zero `sorry`/`admit`/`axiom`/`native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]` only) of **Conjecture 8.4 (`Ct3r2`)** from Freixas, Freixas, and Kurz, *"Characterization of threshold functions: state of the art, some new contributions and open problems"* ([arXiv:1603.00329v2](https://arxiv.org/abs/1603.00329v2)).
 

@@ -6,9 +6,10 @@ authors:
   - alias: sntntHb
     name: sntntHb
 repository-code: "https://github.com/sntntHb/arxc-30163-conjecture84-threshold-games"
+doi: "10.5281/zenodo.24758197"
 license: MIT
-version: "1.0.0"
-date-released: "2026-12-02"
+version: "1.0.1"
+date-released: "2026-12-03"
 keywords:
   - lean4
   - formal-verification
